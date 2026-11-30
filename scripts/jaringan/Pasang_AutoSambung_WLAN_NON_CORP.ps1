@@ -72,10 +72,13 @@ $args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', 
 if ($PaksaPindah) { $args += '-PaksaPindah' }
 if ($LogFile)     { $args += @('-LogFile', "`"$LogFile`"") }
 if ($StatusFile)  { $args += @('-StatusFile', "`"$StatusFile`"") }
-$argLine = $args -join ' '
+$argLine = '--headless powershell.exe ' + (($args | Where-Object { $_ -notin '-WindowStyle', 'Hidden' }) -join ' ')   # conhost --headless: tanpa jendela konsol yang berkedip
 
+# Event Mobile Hotspot (profil WFD_GROUP_OWNER_PROFILE) DIABAIKAN. 27-11: hotspot ikut menulis
+# 8001/8003 -> task terpicu -> netsh wlan connect di kartu Wi-Fi yang sama memutus hotspot ->
+# hotspot dinyalakan ulang -> 8001 lagi -> berputar tiap ~1 menit, hotspot tidak sempat terlihat.
 $subsWlan = @'
-<QueryList><Query Id="0" Path="Microsoft-Windows-WLAN-AutoConfig/Operational"><Select Path="Microsoft-Windows-WLAN-AutoConfig/Operational">*[System[(EventID=8001 or EventID=8003)]]</Select></Query></QueryList>
+<QueryList><Query Id="0" Path="Microsoft-Windows-WLAN-AutoConfig/Operational"><Select Path="Microsoft-Windows-WLAN-AutoConfig/Operational">*[System[(EventID=8001 or EventID=8003)]] and *[EventData[Data[@Name='ProfileName']!='WFD_GROUP_OWNER_PROFILE']]</Select></Query></QueryList>
 '@.Trim()
 
 $xml = @"
@@ -121,7 +124,7 @@ $xml = @"
   </Settings>
   <Actions Context="Author">
     <Exec>
-      <Command>powershell.exe</Command>
+      <Command>conhost.exe</Command>
       <Arguments>$([System.Security.SecurityElement]::Escape($argLine))</Arguments>
       <WorkingDirectory>$([System.Security.SecurityElement]::Escape($PSScriptRoot))</WorkingDirectory>
     </Exec>

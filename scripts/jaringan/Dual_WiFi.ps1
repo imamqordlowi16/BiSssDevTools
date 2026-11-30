@@ -163,7 +163,7 @@ if ($Pasang -or $Cabut) {
         Write-Host "[OK] Task '$TaskName' dihapus." -ForegroundColor Green; exit 0
     }
     $userId = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-    $argLine = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" -Watchdog -LogFile `"$LogFile`" -StatusFile `"$StatusFile`""
+    $argLine = "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Watchdog -LogFile `"$LogFile`" -StatusFile `"$StatusFile`""
     $subs = '<QueryList><Query Id="0" Path="Microsoft-Windows-WLAN-AutoConfig/Operational"><Select Path="Microsoft-Windows-WLAN-AutoConfig/Operational">*[System[(EventID=8001 or EventID=8003)]]</Select></Query></QueryList>'
     # Adapter jaringan baru dicolok/dinyalakan (Kernel-PnP 410 "device started", ClassGuid = Net) ->
     # dongle baru langsung dapat profil + metric tanpa klik Terapkan. Juga terpicu oleh adapter
@@ -185,7 +185,7 @@ if ($Pasang -or $Cabut) {
     <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
     <StartWhenAvailable>true</StartWhenAvailable><AllowStartOnDemand>true</AllowStartOnDemand><Enabled>true</Enabled><ExecutionTimeLimit>PT5M</ExecutionTimeLimit>
   </Settings>
-  <Actions Context="Author"><Exec><Command>powershell.exe</Command><Arguments>$(& $E $argLine)</Arguments><WorkingDirectory>$(& $E $PSScriptRoot)</WorkingDirectory></Exec></Actions>
+  <Actions Context="Author"><Exec><Command>conhost.exe</Command><Arguments>$(& $E $argLine)</Arguments><WorkingDirectory>$(& $E $PSScriptRoot)</WorkingDirectory></Exec></Actions>
 </Task>
 "@
     Register-ScheduledTask -TaskName $TaskName -Xml $xml -Force | Out-Null

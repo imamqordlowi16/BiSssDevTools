@@ -56,6 +56,8 @@ $GwNonCorpDefault = $K.GatewayNonCorpCadangan   # dipakai hanya bila DHCP WLAN-N
 
 # Host internal yang diuji & dirutekan. Port hanya untuk uji koneksi.
 $Hosts      = $K.HostDev
+# IP yang sama boleh muncul dengan port berbeda -> rute / entri hosts cukup sekali per IP
+$HostsIp    = @($Hosts | Group-Object IP | ForEach-Object { $_.Group[0] })
 $HostAtrust = $K.HostAtrust
 
 # Subnet pendukung yang hanya dipasang di MODE KANTOR (lewat WLAN-NON-CORP)
@@ -350,9 +352,9 @@ Write-Host ""
 Write-Host "[4/6] Memasang rute (hanya aktif, tidak persisten)..." -ForegroundColor Yellow
 if ($modeKantor -and $wifi -and $wifiGw) {
     foreach ($s in $SubnetNonCorp) { Add-Route $s $wifi.InterfaceIndex $wifiGw 'subnet via WLAN-NON-CORP' }
-    foreach ($h in $Hosts)         { Add-Route "$($h.IP)/32" $wifi.InterfaceIndex $wifiGw $h.Nama }
+    foreach ($h in $HostsIp)       { Add-Route "$($h.IP)/32" $wifi.InterfaceIndex $wifiGw $h.Nama }
 } elseif ($atrust) {
-    foreach ($h in $Hosts)         { Add-Route "$($h.IP)/32" $atrust.InterfaceIndex $atrustGw "$($h.Nama) via aTrust" }
+    foreach ($h in $HostsIp)       { Add-Route "$($h.IP)/32" $atrust.InterfaceIndex $atrustGw "$($h.Nama) via aTrust" }
 } else {
     Write-Host "  [-] Tidak ada WLAN-NON-CORP maupun aTrust: rute Dev/DB tidak dipasang." -ForegroundColor DarkGray
 }
@@ -371,7 +373,7 @@ try {
     $hostsPath = "$env:SystemRoot\System32\drivers\etc\hosts"
     $hostsContent = Get-Content $hostsPath -Raw -ErrorAction SilentlyContinue
     # dari daftar HostDev (IP + Hostname) di file pengaturan
-    $entries = @($Hosts | Where-Object { @($_.Hostname).Count -gt 0 } | ForEach-Object { "$($_.IP)  $(@($_.Hostname) -join '  ')" })
+    $entries = @($HostsIp | Where-Object { @($_.Hostname).Count -gt 0 } | ForEach-Object { "$($_.IP)  $(@($_.Hostname) -join '  ')" })
 
     # IP server diganti -> baris lama "IP-lama  hostname-yang-sama" harus dibuang, kalau tidak
     # Windows tetap memakai baris lama (baris pertama yang cocok yang menang).

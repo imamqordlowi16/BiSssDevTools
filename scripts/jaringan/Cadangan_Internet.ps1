@@ -120,7 +120,7 @@ if ($JalankanSekarang) {
 if ($Pasang) {
     if (-not $admin) { Write-Host '[BERHENTI] -Pasang perlu Administrator (mengubah metric jaringan).' -ForegroundColor Red; exit 1 }
     $userId = "$env:USERDOMAIN\$env:USERNAME"
-    $argLine = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" -Alasan Jadwal -LogFile `"$LogFile`" -StatusFile `"$StatusFile`""
+    $argLine = "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Alasan Jadwal -LogFile `"$LogFile`" -StatusFile `"$StatusFile`""
     $E = { param($s) [System.Security.SecurityElement]::Escape($s) }
     $xml = @"
 <?xml version="1.0" encoding="UTF-16"?>
@@ -139,7 +139,7 @@ if ($Pasang) {
     <ExecutionTimeLimit>PT2M</ExecutionTimeLimit>
     <Enabled>true</Enabled>
   </Settings>
-  <Actions Context="Author"><Exec><Command>powershell.exe</Command><Arguments>$(& $E $argLine)</Arguments></Exec></Actions>
+  <Actions Context="Author"><Exec><Command>conhost.exe</Command><Arguments>$(& $E $argLine)</Arguments></Exec></Actions>
 </Task>
 "@
     Register-ScheduledTask -TaskName $TaskName -Xml $xml -Force | Out-Null

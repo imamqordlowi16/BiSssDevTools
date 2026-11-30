@@ -16,7 +16,7 @@
     Hotspot_DevDb.ps1 -Cabut                               (Administrator) hapus semuanya
     Hotspot_DevDb.ps1 -Status                              JSON penerusan yang aktif
     Hotspot_DevDb.ps1 -BuatSkripTeman [-OutDir <folder>]   (tanpa admin) buat ulang skrip laptop teman
-  -Pasang juga menulis <OutDir>\Hotspot_LaptopTeman.ps1 (pasang/hapus nama server di laptop teman).
+  -Pasang juga menulis <OutDir>\Hotspot_LaptopTeman.cmd (jendela pasang/hapus nama server di laptop teman).
   Penerusan lain (mis. buatan sendiri di 0.0.0.0) TIDAK disentuh - hanya alamat 192.168.137.x.
 #>
 param([switch]$Pasang, [switch]$Cabut, [switch]$Status, [switch]$BuatSkripTeman, [string]$OutDir = '')
@@ -53,91 +53,75 @@ function Remove-All {
         Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
 }
 
-# Skrip untuk laptop teman: pasang/hapus nama server di file hosts-nya.
-# Baris LAMA untuk nama yang sama (mis. "10.239.19.130 devbisssapp01") dinonaktifkan sementara (diberi
-# tanda) - kalau tidak, Windows mencoba alamat lama dulu (26-11: "TCP connect to 10.239.19.130:80 failed"
-# sebelum memakai alamat perantara). -Hapus mengembalikan baris lama itu.
+# Alat untuk laptop teman: Hotspot_LaptopTeman.cmd (klik dua kali -> jendela, minta izin Administrator
+# lewat prompt UAC Windows). Pasang/kembalikan nama server di file hosts + DNS 8.8.8.8, cek koneksi,
+# dan pulihkan hosts 0 byte. Isinya dari Hotspot_LaptopTeman.template.cmd (__ENTRI__/__UJI__/__WAKTU__).
+# Baris LAMA untuk nama yang sama dinonaktifkan sementara (26-11: "TCP connect to 10.239.19.130:80
+# failed" sebelum memakai alamat perantara); "Kembalikan semula" memulihkannya.
 function New-FriendScript([string[]]$entri) {
     New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
-    $path = Join-Path $OutDir 'Hotspot_LaptopTeman.ps1'
+    $path = Join-Path $OutDir 'Hotspot_LaptopTeman.cmd'
+    $tpl = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Hotspot_LaptopTeman.template.cmd'))
     $list = ($entri | ForEach-Object { "'$_'" }) -join ', '
-    $contoh = if ($entri.Count) { ($entri[0] -split '\s+')[1] } else { 'devbisssapp01' }
-    $tpl = @'
-# Jalankan di LAPTOP TEMAN (PowerShell sebagai Administrator) saat tersambung ke hotspot.
-#   powershell -ExecutionPolicy Bypass -File Hotspot_LaptopTeman.ps1          -> pasang nama server Dev/DB + DNS internet 8.8.8.8
-#   powershell -ExecutionPolicy Bypass -File Hotspot_LaptopTeman.ps1 -Hapus   -> kembalikan file hosts & DNS seperti semula
-# Dibuat ZeenIQ Dev Tools __WAKTU__. Server diakses lewat laptop pemancar hotspot.
-param([switch]$Hapus, [string]$HostsFile = "$env:SystemRoot\System32\drivers\etc\hosts")
-$f = $HostsFile
-$awal = '# >>> ZeenIQ Hotspot DevDB'; $akhir = '# <<< ZeenIQ Hotspot DevDB'; $tanda = '#ZEENIQ-HOTSPOT# '
-$entri = @(__ENTRI__)
-$nama = @($entri | ForEach-Object { (($_ -split '\s+')[1]).ToLower() })
-$out = @(); $skip = $false; $dimatikan = 0
-if (-not (Test-Path $f) -or (Get-Item $f).Length -eq 0) {
-    Write-Host "PERINGATAN: file hosts kosong/tidak ada. Pulihkan dulu (lihat petunjuk ZeenIQ) sebelum memasang." -ForegroundColor Yellow
+    $uji = (@($K.HostDev | ForEach-Object { "@('$(@($_.Hostname)[0])', $([int]$_.Port), '$($_.Nama)')" }) -join ', ')
+    $isi = $tpl.Replace('__ENTRI__', $list).Replace('__UJI__', $uji).Replace('__WAKTU__', (Get-Date -Format 'yyyy-MM-dd HH:mm'))
+    $isi = ($isi -replace "`r?`n", "`r`n")   # .cmd butuh CRLF
+    [IO.File]::WriteAllText($path, $isi, [Text.Encoding]::ASCII)
+    # versi lama (.ps1 / .zip) diganti jendela .cmd ini
+    foreach ($lama in 'Hotspot_LaptopTeman.ps1', 'Hotspot_LaptopTeman.zip', 'Pulihkan_Hosts_LaptopTeman.ps1') { Remove-Item (Join-Path $OutDir $lama) -ErrorAction SilentlyContinue }
+    Copy-Item (Join-Path $PSScriptRoot 'Config_Proyek_LaptopTeman.cmd') $OutDir -Force -ErrorAction SilentlyContinue   # alat ganti IP -> nama server di config proyek
+    New-FriendCmd $entri | Out-Null
+    return $path
 }
-foreach ($l in @(Get-Content $f -ErrorAction SilentlyContinue)) {
-    if ($l -eq $awal) { $skip = $true; continue }
-    if ($l -eq $akhir) { $skip = $false; continue }
-    if ($skip) { continue }
-    if ($l.StartsWith($tanda)) { $l = $l.Substring($tanda.Length) }   # pulihkan baris lama
-    if (-not $Hapus) {
-        $t = @((($l -replace '#.*', '').Trim()) -split '\s+' | Where-Object { $_ })
-        if ($t.Count -ge 2 -and @($t[1..($t.Count - 1)] | Where-Object { $nama -contains $_.ToLower() }).Count -gt 0) { $l = $tanda + $l; $dimatikan++ }
-    }
-    $out += $l
-}
-if (-not $Hapus) { $out += $awal; $out += $entri; $out += $akhir }
-# AMAN: jangan pernah menimpa langsung. Dulu Set-Content mengosongkan file dulu lalu gagal menulis
-# karena hosts dikunci antivirus ("being used by another process") -> file hosts teman jadi 0 byte.
-# Sekarang: cadangan sekali (isi asli), tulis ke file sementara, lalu ganti dengan coba-ulang.
-$bak = "$f.zeeniq-backup"
-if (-not (Test-Path $bak) -and (Test-Path $f) -and (Get-Item $f).Length -gt 0) { Copy-Item $f $bak -Force }
-$tmp = "$f.zeeniq-tmp"
-[IO.File]::WriteAllLines($tmp, [string[]]$out, [Text.Encoding]::ASCII)
-$ok = $false
-for ($i = 0; $i -lt 10 -and -not $ok; $i++) {
-    try { Copy-Item $tmp $f -Force -ErrorAction Stop; $ok = ((Get-Item $f).Length -eq (Get-Item $tmp).Length) } catch { Start-Sleep -Milliseconds 700 }
-}
-Remove-Item $tmp -ErrorAction SilentlyContinue
-if (-not $ok) {
-    Write-Host "GAGAL menulis file hosts (dikunci program lain, mis. antivirus). File hosts TIDAK diubah. Coba lagi beberapa saat lagi." -ForegroundColor Red
-    if (Test-Path $bak) { Write-Host "Cadangan isi asli: $bak" -ForegroundColor Yellow }
-    exit 1
-}
-# ---- DNS internet: DNS bawaan hotspot Windows (192.168.137.1) sering tidak menjawab -> pakai
-# 8.8.8.8/8.8.4.4 di adapter yang tersambung ke hotspot. Pengaturan asli dicatat dan dikembalikan
-# oleh -Hapus (DNS menempel di adapter, bukan di jaringan -> perlu dikembalikan di Wi-Fi kantor).
-$dnsCatat = Join-Path $env:ProgramData 'ZeenIQ-Hotspot-DNS.txt'
-if ($Hapus) {
-    if (Test-Path $dnsCatat) {
-        $alias, $lama = (Get-Content $dnsCatat -Raw).Trim() -split '\|', 2
-        if ($lama -eq 'DHCP') { Set-DnsClientServerAddress -InterfaceAlias $alias -ResetServerAddresses -ErrorAction SilentlyContinue }
-        else { Set-DnsClientServerAddress -InterfaceAlias $alias -ServerAddresses ($lama -split ',') -ErrorAction SilentlyContinue }
-        Remove-Item $dnsCatat -ErrorAction SilentlyContinue
-        "DNS adapter '$alias' dikembalikan ($lama)."
-    }
-} else {
-    $ip = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like '192.168.137.*' } | Select-Object -First 1
-    if (-not $ip) {
-        Write-Host "Laptop ini belum tersambung ke hotspot (tidak ada alamat 192.168.137.x) - DNS tidak diubah. Sambungkan lalu jalankan lagi." -ForegroundColor Yellow
-    } else {
-        $alias = $ip.InterfaceAlias
-        if (-not (Test-Path $dnsCatat)) {   # catat hanya sekali = pengaturan asli
-            $reg = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$((Get-NetAdapter -InterfaceAlias $alias).InterfaceGuid)" -ErrorAction SilentlyContinue).NameServer
-            $lama = if ([string]::IsNullOrWhiteSpace($reg)) { 'DHCP' } else { ($reg -split '[ ,]+' | Where-Object { $_ }) -join ',' }
-            Set-Content -Path $dnsCatat -Value "$alias|$lama" -Encoding ASCII
-        }
-        Set-DnsClientServerAddress -InterfaceAlias $alias -ServerAddresses '8.8.8.8', '8.8.4.4'
-        "DNS adapter '$alias' diatur ke 8.8.8.8 / 8.8.4.4 (dikembalikan dengan -Hapus)."
-    }
-}
-ipconfig /flushdns | Out-Null
-if ($Hapus) { 'File hosts dikembalikan seperti semula.' }
-else { "Nama server Dev/DB dipasang ($dimatikan baris lama dinonaktifkan sementara). Uji: Test-NetConnection __CONTOH__ -Port 80" }
-'@
-    $isi = $tpl.Replace('__ENTRI__', $list).Replace('__WAKTU__', (Get-Date -Format 'yyyy-MM-dd HH:mm')).Replace('__CONTOH__', $contoh)
-    Set-Content -Path $path -Value $isi -Encoding UTF8
+
+# Versi TANPA ADMIN untuk laptop teman yang tidak boleh mengubah file hosts: satu file .cmd (klik dua
+# kali). Tidak mengubah apa pun di laptop teman - hanya menampilkan alamat perantara (untuk connection
+# string DB) dan membuka Edge/Chrome terpisah dengan --host-resolver-rules (nama server -> alamat
+# perantara), jadi web yang butuh nama asli (host header / sertifikat) tetap jalan.
+function New-FriendCmd([string[]]$entri) {
+    $path = Join-Path $OutDir 'Hotspot_LaptopTeman_TanpaAdmin.cmd'
+    $rules = (@($entri | ForEach-Object { $a, $n = $_ -split '\s+', 2; "MAP $($n.Trim()) $a" }) -join ', ')
+    $portDb = 1521, 1433, 3306, 5432; $portLain = 3389, 22, 445   # RDP/SSH/SMB: bukan web
+    $px = @(Get-Proxies)
+    $fmt = { param($p) $h = $K.HostDev | Where-Object { $_.IP -eq $p.Connect -and [int]$_.Port -eq $p.ConnectPort } | Select-Object -First 1
+        '  echo   {0,-22} {1}:{2}' -f $(if ($h) { "$($h.Nama)" } else { $p.Connect }), $p.Listen, $p.ListenPort }
+    $daftar = @($px | Where-Object { $_.ListenPort -in $portDb } | ForEach-Object { & $fmt $_ })
+    $lain = @($px | Where-Object { $_.ListenPort -in $portLain } | ForEach-Object { & $fmt $_ })
+    if ($lain.Count) { $daftar += @('echo.', 'echo LAINNYA (Remote Desktop dll.) - sambungkan ke alamat ini:') + $lain }
+    $web = @($K.HostDev | Where-Object { $_.Port -notin ($portDb + $portLain) } | ForEach-Object {
+        $n = @($_.Hostname)[0]; if ($_.Port -eq 443) { "  echo   https://$n" } elseif ($_.Port -eq 80) { "  echo   http://$n" } else { "  echo   http://$($n):$($_.Port)" } })
+    $baris = @(
+        '@echo off'
+        'title ZeenIQ - Akses Dev/DB lewat Hotspot'
+        "echo Dibuat ZeenIQ Dev Tools $(Get-Date -Format 'yyyy-MM-dd HH:mm'). Tidak perlu Administrator, tidak mengubah apa pun di laptop ini."
+        'ipconfig /flushdns >nul 2>nul'
+        'echo.'
+        'echo Biasanya nama server Dev/DB sudah langsung bisa dipakai di semua aplikasi (DNS hotspot dari laptop pemancar).'
+        'echo Kalau tetap tidak bisa (mis. file hosts laptop ini berisi alamat lama), pakai cara di bawah.'
+        'echo.'
+        'echo DATABASE - pakai alamat ini sebagai pengganti nama server (connection string / SQL Developer):'
+    ) + $daftar + @(
+        'echo.'
+        "set `"RULES=$rules`""
+        'set "PROFIL=%LOCALAPPDATA%\ZeenIQ-Hotspot-Browser"'
+        'set "B=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"'
+        'if not exist "%B%" set "B=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"'
+        'if not exist "%B%" set "B=%ProgramFiles%\Google\Chrome\Application\chrome.exe"'
+        'if not exist "%B%" set "B=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"'
+        'if not exist "%B%" goto nobrowser'
+        'echo WEB - membuka browser khusus (nama server otomatis diarahkan lewat laptop hotspot).'
+        'echo Ketik alamat dengan NAMA ASLI di browser itu, misalnya:'
+    ) + $web + @(
+        'start "" "%B%" --host-resolver-rules="%RULES%" --user-data-dir="%PROFIL%" --no-first-run'
+        'goto selesai'
+        ':nobrowser'
+        'echo Edge/Chrome tidak ditemukan - untuk web, buka alamat IP di atas langsung.'
+        ':selesai'
+        'echo.'
+        'echo Catatan: web hanya jalan lewat browser yang dibuka file ini. Tutup jendela ini kapan saja.'
+        'pause'
+    )
+    [IO.File]::WriteAllLines($path, [string[]]$baris, [Text.Encoding]::ASCII)
     return $path
 }
 
@@ -214,7 +198,7 @@ if ($Status) {
     [ordered]@{
         ok = $true; hotspot = [bool]$hs; count = $px.Count
         items = @($px | ForEach-Object {
-            $c = $_; $h = $K.HostDev | Where-Object { $_.IP -eq $c.Connect } | Select-Object -First 1
+            $c = $_; $h = $K.HostDev | Where-Object { $_.IP -eq $c.Connect -and [int]$_.Port -eq $c.ConnectPort } | Select-Object -First 1
             [ordered]@{ nama = "$($h.Nama)"; alias = $c.Listen; port = $c.ListenPort; server = "$($c.Connect):$($c.ConnectPort)" } })
     } | ConvertTo-Json -Compress -Depth 4
     exit 0
@@ -223,7 +207,7 @@ if ($Status) {
 if ($BuatSkripTeman) {
     $e = @()
     foreach ($p in @(Get-Proxies)) {
-        $h = $K.HostDev | Where-Object { $_.IP -eq $p.Connect } | Select-Object -First 1
+        $h = $K.HostDev | Where-Object { $_.IP -eq $p.Connect -and [int]$_.Port -eq $p.ConnectPort } | Select-Object -First 1
         foreach ($n in @($h.Hostname)) { if ($n) { $e += "$($p.Listen)  $n" } }
     }
     $e = @($e | Select-Object -Unique)
@@ -257,11 +241,15 @@ Restore-OldRules   # pemasangan ulang: kembalikan dulu yang pernah dinonaktifkan
 # server web (port 80/443) diteruskan -> pastikan IIS laptop ini tidak "merebut" alamat hotspot
 if (@($K.HostDev | Where-Object { $_.Port -in 80, 443 }).Count) { Set-IisAwayFromHotspot }
 $hosts = @($K.HostDev)
+# Satu alamat perantara per IP UNIK (urutan kemunculan pertama) - server yang sama dengan port lain
+# (mis. devbisssapp01 :80 dan :18020) memakai alamat yang sama. HARUS sama dengan
+# HotspotDnsServer.BuildOverrides (C#), yang menjawab nama server dengan alamat ini.
+$aliasOf = [ordered]@{}
+foreach ($h in $hosts) { if (-not $aliasOf.Contains("$($h.IP)")) { $aliasOf["$($h.IP)"] = "192.168.137.$($AliasBase + $aliasOf.Count)" } }
 Suspend-ConflictingOld @($hosts | ForEach-Object { [int]$_.Port } | Select-Object -Unique)
 $baris = @()
-$i = 0
 foreach ($h in $hosts) {
-    $alias = "192.168.137.$($AliasBase + $i)"; $i++
+    $alias = $aliasOf["$($h.IP)"]
     New-NetIPAddress -InterfaceIndex $hs.InterfaceIndex -IPAddress $alias -PrefixLength 24 -SkipAsSource $true -ErrorAction SilentlyContinue | Out-Null
     netsh interface portproxy add v4tov4 listenaddress=$alias listenport=$($h.Port) connectaddress=$($h.IP) connectport=$($h.Port) | Out-Null
     New-NetFirewallRule -DisplayName "ZeenIQ Hotspot DevDB - $($h.Nama)" -Group $RuleGroup -Direction Inbound -Protocol TCP `
@@ -272,6 +260,10 @@ foreach ($h in $hosts) {
     Write-Host ("  [{0}] {1,-20} {2}:{3,-5} -> {4}:{5}" -f $(if ($ok) { 'OK' } else { '!!' }), $h.Nama, $alias, $h.Port, $h.IP, $h.Port) -ForegroundColor $(if ($ok) { 'Green' } else { 'Yellow' })
     foreach ($n in @($h.Hostname)) { if ($n) { $baris += "$alias  $n" } }
 }
+$baris = @($baris | Select-Object -Unique)
+# halaman "Cek versi terbaru" alat laptop teman (HotspotToolServer di Dev Tools, 192.168.137.1:18765)
+New-NetFirewallRule -DisplayName "ZeenIQ Hotspot DevDB - versi alat teman" -Group $RuleGroup -Direction Inbound -Protocol TCP `
+    -LocalAddress 192.168.137.1 -LocalPort 18765 -Action Allow -Profile Any -ErrorAction SilentlyContinue | Out-Null
 
 # Layanan portproxy (iphlpsvc) hanya mencoba bind saat aturan ditambahkan / saat start - alamat
 # perantara yang masih "Tentative" (baru dibuat) gagal di-bind dan TIDAK dicoba lagi (26-11: tidak satu
@@ -284,9 +276,8 @@ Restart-Service iphlpsvc -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 2
 $listen = @(netstat -ano -p tcp | Select-String 'LISTENING' | ForEach-Object { ($_.Line.Trim() -split '\s+')[1] })
 $gagal = @()
-$i = 0
 foreach ($h in $hosts) {
-    $alias = "192.168.137.$($AliasBase + $i)"; $i++
+    $alias = $aliasOf["$($h.IP)"]
     if ($listen -notcontains "$($alias):$($h.Port)") { $gagal += "$($h.Nama) ($($alias):$($h.Port))" }
 }
 
@@ -294,4 +285,4 @@ $teman = New-FriendScript $baris
 Write-Host ""
 if ($gagal.Count) { Write-Host "[!] Belum aktif mendengarkan: $($gagal -join ', ') - port itu dipakai program lain di laptop ini." -ForegroundColor Yellow }
 Write-Host "[OK] $($hosts.Count - $gagal.Count)/$($hosts.Count) server Dev/DB aktif dibagikan ke perangkat hotspot." -ForegroundColor Green
-Write-Host "     Untuk laptop teman: salin & jalankan (Admin) $teman" -ForegroundColor Cyan
+Write-Host "     Untuk laptop teman: salin lalu klik dua kali $teman" -ForegroundColor Cyan
