@@ -8,8 +8,12 @@ exit /b
 :admin
 echo Membuka jendela "Hotspot Laptop Teman"...
 echo Jendela hitam ini tertutup sendiri saat jendela aplikasinya ditutup.
-powershell -NoProfile -ExecutionPolicy Bypass -STA -Command "$Self='%~f0'; $t=[IO.File]::ReadAllText($Self); $m='#=='+'GUI=='+'#'; iex $t.Substring($t.IndexOf($m))" & exit /b
+powershell -NoProfile -ExecutionPolicy Bypass -STA -Command "$Self='%~f0'; $t=[IO.File]::ReadAllText($Self); $m='#=='+'GUI=='+'#'; iex $t.Substring($t.IndexOf($m))" & if errorlevel 10 ((if not exist "%USERPROFILE%\ZeenIQ-AlatTeman" mkdir "%USERPROFILE%\ZeenIQ-AlatTeman") & curl.exe -s -f -m 60 -o "%TEMP%\ZeenIQ-LaptopTeman-baru.cmd" "http://192.168.137.1:18765/unduh/Hotspot_LaptopTeman.cmd" && copy /y "%TEMP%\ZeenIQ-LaptopTeman-baru.cmd" "%USERPROFILE%\ZeenIQ-AlatTeman\Hotspot_LaptopTeman.cmd" >nul && start "" "%USERPROFILE%\ZeenIQ-AlatTeman\Hotspot_LaptopTeman.cmd" || (echo Gagal mengambil versi terbaru - pastikan masih tersambung ke hotspot. & pause)) & exit /b
 exit /b
+:: Baris powershell di atas SENGAJA satu baris sampai "exit /b": "Perbarui" (kode keluar 10, 01-12: tanpa git)
+:: mengunduh versi terbaru dengan curl.exe bawaan Windows lalu menimpa file ini bila sedang dijalankan dari
+:: %USERPROFILE%\ZeenIQ-AlatTeman - cmd tidak boleh membaca baris berikutnya dari file yang sudah berganti.
+:: Jendela ini sudah Administrator, jadi versi baru yang dibuka dari sini juga langsung Administrator.
 
 #==GUI==#
 # Hotspot_LaptopTeman.cmd - dibuat ZeenIQ Dev Tools __WAKTU__, untuk LAPTOP TEMAN yang tersambung ke hotspot.
@@ -208,42 +212,45 @@ $btnCek.Add_Click({
 
 Segarkan
 Status $(if (HostsKosong) { "File hosts laptop ini KOSONG - klik 'Pulihkan hosts kosong' dulu, lalu 'Pasang'." } elseif (HostsTerpasang) { "Sudah terpasang. Klik 'Cek koneksi' untuk menguji, atau 'Kembalikan semula' kalau sudah tidak memakai hotspot." } else { "Klik 'Pasang' untuk memasang nama server Dev/DB." }) $(if (HostsKosong) { 'Firebrick' } else { 'Black' })
-# ---------- perbarui lewat git ----------
-# Versi terbaru alat ini ada di repo git HANYA-BACA di laptop pemancar hotspot (ZeenIQ Dev Tools):
-# http://192.168.137.1:18765/alat.git (hanya di jaringan hotspot). Klik pertama: git clone ke
-# %USERPROFILE%\ZeenIQ-AlatTeman; berikutnya git fetch + reset. Lalu alat dibuka ulang dari folder itu.
-# Tidak ada unduhan di folder Downloads.
-$RepoUrl = 'http://192.168.137.1:18765/alat.git'
-$RepoDir = Join-Path $env:USERPROFILE 'ZeenIQ-AlatTeman'
-$btnVersi = New-Object Windows.Forms.Button; $btnVersi.Text = 'Perbarui (git)'; $btnVersi.SetBounds(682, $y, 150, 32); $btnVersi.Anchor = 'Bottom,Right'
+# ---------- perbarui (tanpa git, 01-12) ----------
+# Sidik versi (SHA-256 isi tanpa CR) dari http://192.168.137.1:18765/versi/<file> dibandingkan dengan file ini.
+# Unduh + buka ulang dikerjakan bagian .cmd (curl.exe, kode keluar 10) setelah jendela ini tertutup - unduhan
+# sengaja di luar PowerShell (pola unduh di skrip iex diblokir AMSI). Hasil di %USERPROFILE%\ZeenIQ-AlatTeman.
+$NamaFile = 'Hotspot_LaptopTeman.cmd'
+$Halaman = 'http://192.168.137.1:18765/'
+$Curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+$Perbarui = $false
+$btnVersi = New-Object Windows.Forms.Button; $btnVersi.Text = 'Perbarui'; $btnVersi.SetBounds(632, $y, 200, 32); $btnVersi.Anchor = 'Bottom,Right'
 $f.Controls.Add($btnVersi)
-function JalankanGit([string[]]$a) {
+function SidikSendiri {
+    if (-not $Self) { return '' }
+    $t = [IO.File]::ReadAllText($Self).Replace("`r", '')
+    $sha = [Security.Cryptography.SHA256]::Create()
+    -join ($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($t)) | ForEach-Object { $_.ToString('x2') })
+}
+function SidikTerbaru {
+    if (-not (Test-Path -LiteralPath $Curl)) { return '' }
     $ErrorActionPreference = 'Continue'
-    $o = (& git @a 2>&1 | ForEach-Object { "$_" }) -join ' '
-    @{ Ok = ($LASTEXITCODE -eq 0); Teks = $o.Trim() }
+    $v = "$(& $Curl -s -f -m 4 "$($Halaman)versi/$NamaFile" 2>$null)".Trim()
+    if ($v -match '^[0-9a-f]{64}$') { $v } else { '' }
 }
 $btnVersi.Add_Click({
-    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Status 'Git belum terpasang di laptop ini (dibutuhkan untuk "Perbarui"). Pasang Git for Windows dulu.' 'Firebrick'; return }
+    if (-not (Test-Path -LiteralPath $Curl)) { Start-Process $Halaman; Status "Windows ini tidak punya curl.exe - halaman unduhan dibuka di browser, unduh $NamaFile dari sana." 'DarkOrange'; return }
     Sibuk $true
     try {
-        Status 'Mengambil versi terbaru lewat git ...'
-        $lama = ''
-        if (Test-Path -LiteralPath (Join-Path $RepoDir '.git')) {
-            $lama = (JalankanGit @('-C', $RepoDir, 'rev-parse', 'HEAD')).Teks
-            $r = JalankanGit @('-C', $RepoDir, 'fetch', '-q', 'origin')
-            if ($r.Ok) { $r = JalankanGit @('-C', $RepoDir, 'reset', '-q', '--hard', 'origin/main') }
-        } else {
-            $r = JalankanGit @('clone', '-q', $RepoUrl, $RepoDir)
-        }
-        if (-not $r.Ok) { Status "Gagal mengambil dari $RepoUrl - pastikan tersambung ke hotspot dan ZeenIQ Dev Tools di laptop pemancar sedang jalan. ($($r.Teks))" 'Firebrick'; return }
-        $baru = (JalankanGit @('-C', $RepoDir, 'rev-parse', 'HEAD')).Teks
-        $file = Join-Path $RepoDir 'Hotspot_LaptopTeman.cmd'
-        $diRepo = $Self -and ([IO.Path]::GetFullPath($Self) -eq [IO.Path]::GetFullPath($file))
-        if ($diRepo -and $baru -eq $lama) { Status 'Sudah versi terbaru.' 'DarkGreen'; return }
-        if (-not (Test-Path -LiteralPath $file)) { Status "Repo terambil, tapi $file tidak ada." 'Firebrick'; return }
-        Status "Versi terbaru ada di $RepoDir - membuka ulang dari sana..." 'DarkGreen'
-        Start-Process -FilePath $file
+        Status 'Memeriksa versi di laptop hotspot ...'
+        $v = SidikTerbaru
+        if (-not $v) { Status 'Laptop hotspot tidak menjawab (atau ZeenIQ Dev Tools di sana belum diperbarui) - pastikan masih tersambung ke hotspot.' 'Firebrick'; return }
+        if ($v -eq (SidikSendiri)) { Status 'Sudah versi terbaru.' 'DarkGreen'; $btnVersi.Text = 'Perbarui'; $btnVersi.ForeColor = [Drawing.Color]::Black; return }
+        Status 'Mengambil versi terbaru, jendela ini dibuka ulang sebentar lagi ...' 'DarkGreen'
+        $script:Perbarui = $true
         $f.Close()
-    } finally { Sibuk $false }
+    } finally { if (-not $f.IsDisposed) { Sibuk $false } }
+})
+# tanda "ADA VERSI BARU" saat jendela dibuka (hanya memberi tanda - tidak pernah memperbarui sendiri)
+$f.Add_Shown({
+    $v = SidikTerbaru
+    if ($v -and $v -ne (SidikSendiri)) { $btnVersi.Text = 'Perbarui - ADA VERSI BARU'; $btnVersi.ForeColor = [Drawing.Color]::DarkGreen; $btnVersi.Font = New-Object Drawing.Font('Segoe UI', 9, [Drawing.FontStyle]::Bold) }
 })
 [void]$f.ShowDialog()
+if ($Perbarui) { exit 10 }

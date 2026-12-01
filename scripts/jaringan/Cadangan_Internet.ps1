@@ -150,6 +150,33 @@ if ($Pasang) {
 # ======================= cek (tiap menit) =======================
 $st = [pscustomobject]@{ Mode = 'Modem'; Gagal = 0; Pulih = 0 }
 if (Test-Path $StateFile) { try { $st = Get-Content $StateFile -Raw | ConvertFrom-Json } catch {} }
+
+# ---- penyembuh portproxy hotspot (01-12) ----
+# iphlpsvc hanya mem-bind aturan portproxy saat start/saat aturan ditambah. Bila adapter hotspot sempat
+# mati-nyala (hotspot dinyalakan ulang otomatis), alamat 192.168.137.24x kembali "Preferred" tapi TIDAK ada
+# yang mendengarkan -> laptop teman: nama server benar, semua koneksi Dev/DB GAGAL. Task ini jalan tiap
+# menit sebagai admin -> restart iphlpsvc bila begitu (maks. sekali per 5 menit).
+if ($admin) {
+    try {
+        $px = @(netsh interface portproxy show v4tov4 | ForEach-Object { if ("$_" -match '^\s*(192\.168\.137\.\d+)\s+(\d+)\s') { [pscustomobject]@{ Ip = $Matches[1]; Port = [int]$Matches[2] } } })
+        if ($px.Count) {
+            $siap = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like '192.168.137.*' -and "$($_.AddressState)" -eq 'Preferred' } | ForEach-Object IPAddress)
+            $dengar = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | ForEach-Object { "$($_.LocalAddress):$($_.LocalPort)" })
+            $mati = @($px | Where-Object { $siap -contains $_.Ip -and $dengar -notcontains "$($_.Ip):$($_.Port)" })
+            $tandaFile = "$StatusFile.portproxy"
+            $terakhir = if (Test-Path $tandaFile) { (Get-Item $tandaFile).LastWriteTime } else { [datetime]::MinValue }
+            if ($mati.Count -and ((Get-Date) - $terakhir).TotalMinutes -ge 5) {
+                Set-Content -Path $tandaFile -Value (Get-Date -Format s) -Encoding ASCII
+                Restart-Service iphlpsvc -Force -ErrorAction Stop
+                Start-Sleep 3
+                $dengar = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | ForEach-Object { "$($_.LocalAddress):$($_.LocalPort)" })
+                $sisa = @($px | Where-Object { $siap -contains $_.Ip -and $dengar -notcontains "$($_.Ip):$($_.Port)" })
+                Log "Portproxy hotspot: $($mati.Count) dari $($px.Count) penerusan Dev/DB tidak mendengarkan -> iphlpsvc di-restart; sekarang $($px.Count - $sisa.Count)/$($px.Count) aktif."
+            }
+        }
+    } catch { Log "Portproxy hotspot: gagal memeriksa/memulihkan - $($_.Exception.Message)" }
+}
+
 $modem = Get-Modem
 $cad = Get-Cadangan
 

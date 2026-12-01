@@ -74,54 +74,28 @@ function New-FriendScript([string[]]$entri) {
     return $path
 }
 
-# Versi TANPA ADMIN untuk laptop teman yang tidak boleh mengubah file hosts: satu file .cmd (klik dua
-# kali). Tidak mengubah apa pun di laptop teman - hanya menampilkan alamat perantara (untuk connection
-# string DB) dan membuka Edge/Chrome terpisah dengan --host-resolver-rules (nama server -> alamat
-# perantara), jadi web yang butuh nama asli (host header / sertifikat) tetap jalan.
+# Versi TANPA ADMIN untuk laptop teman yang tidak boleh mengubah file hosts (01-12: jadi JENDELA, sama
+# seperti versi admin). Isinya dari Hotspot_LaptopTeman_TanpaAdmin.template.cmd (__ENTRI__/__UJI__/__WAKTU__).
+# Tidak mengubah apa pun di laptop teman: cek ke mana nama server diarahkan + alamat perantara terjangkau,
+# buka Edge/Chrome terpisah dengan --host-resolver-rules (web yang butuh nama asli tetap jalan), salin
+# alamat perantara untuk DB/RDP, dan Perbarui (git) dari repo alat.git di laptop ini.
 function New-FriendCmd([string[]]$entri) {
     $path = Join-Path $OutDir 'Hotspot_LaptopTeman_TanpaAdmin.cmd'
-    $rules = (@($entri | ForEach-Object { $a, $n = $_ -split '\s+', 2; "MAP $($n.Trim()) $a" }) -join ', ')
+    $tpl = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Hotspot_LaptopTeman_TanpaAdmin.template.cmd'))
     $portDb = 1521, 1433, 3306, 5432; $portLain = 3389, 22, 445   # RDP/SSH/SMB: bukan web
-    $px = @(Get-Proxies)
-    $fmt = { param($p) $h = $K.HostDev | Where-Object { $_.IP -eq $p.Connect -and [int]$_.Port -eq $p.ConnectPort } | Select-Object -First 1
-        '  echo   {0,-22} {1}:{2}' -f $(if ($h) { "$($h.Nama)" } else { $p.Connect }), $p.Listen, $p.ListenPort }
-    $daftar = @($px | Where-Object { $_.ListenPort -in $portDb } | ForEach-Object { & $fmt $_ })
-    $lain = @($px | Where-Object { $_.ListenPort -in $portLain } | ForEach-Object { & $fmt $_ })
-    if ($lain.Count) { $daftar += @('echo.', 'echo LAINNYA (Remote Desktop dll.) - sambungkan ke alamat ini:') + $lain }
-    $web = @($K.HostDev | Where-Object { $_.Port -notin ($portDb + $portLain) } | ForEach-Object {
-        $n = @($_.Hostname)[0]; if ($_.Port -eq 443) { "  echo   https://$n" } elseif ($_.Port -eq 80) { "  echo   http://$n" } else { "  echo   http://$($n):$($_.Port)" } })
-    $baris = @(
-        '@echo off'
-        'title ZeenIQ - Akses Dev/DB lewat Hotspot'
-        "echo Dibuat ZeenIQ Dev Tools $(Get-Date -Format 'yyyy-MM-dd HH:mm'). Tidak perlu Administrator, tidak mengubah apa pun di laptop ini."
-        'ipconfig /flushdns >nul 2>nul'
-        'echo.'
-        'echo Biasanya nama server Dev/DB sudah langsung bisa dipakai di semua aplikasi (DNS hotspot dari laptop pemancar).'
-        'echo Kalau tetap tidak bisa (mis. file hosts laptop ini berisi alamat lama), pakai cara di bawah.'
-        'echo.'
-        'echo DATABASE - pakai alamat ini sebagai pengganti nama server (connection string / SQL Developer):'
-    ) + $daftar + @(
-        'echo.'
-        "set `"RULES=$rules`""
-        'set "PROFIL=%LOCALAPPDATA%\ZeenIQ-Hotspot-Browser"'
-        'set "B=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"'
-        'if not exist "%B%" set "B=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"'
-        'if not exist "%B%" set "B=%ProgramFiles%\Google\Chrome\Application\chrome.exe"'
-        'if not exist "%B%" set "B=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"'
-        'if not exist "%B%" goto nobrowser'
-        'echo WEB - membuka browser khusus (nama server otomatis diarahkan lewat laptop hotspot).'
-        'echo Ketik alamat dengan NAMA ASLI di browser itu, misalnya:'
-    ) + $web + @(
-        'start "" "%B%" --host-resolver-rules="%RULES%" --user-data-dir="%PROFIL%" --no-first-run'
-        'goto selesai'
-        ':nobrowser'
-        'echo Edge/Chrome tidak ditemukan - untuk web, buka alamat IP di atas langsung.'
-        ':selesai'
-        'echo.'
-        'echo Catatan: web hanya jalan lewat browser yang dibuka file ini. Tutup jendela ini kapan saja.'
-        'pause'
-    )
-    [IO.File]::WriteAllLines($path, [string[]]$baris, [Text.Encoding]::ASCII)
+    # nama -> alamat perantara, hanya untuk nama yang benar-benar dipasang (ada di $entri)
+    $aliasOf = @{}
+    foreach ($e in $entri) { $a, $n = $e -split '\s+', 2; foreach ($x in @($n.Trim() -split '\s+')) { $aliasOf[$x.ToLower()] = $a } }
+    $uji = @($K.HostDev | ForEach-Object {
+        $n = @($_.Hostname)[0]; $a = $aliasOf[$n.ToLower()]
+        if ($a) {
+            $jenis = if ([int]$_.Port -in $portDb) { 'db' } elseif ([int]$_.Port -in $portLain) { 'lain' } else { 'web' }
+            "@('$n', $([int]$_.Port), '$($_.Nama)', '$a', '$jenis')"
+        } }) -join ",`r`n          "
+    $list = ($entri | ForEach-Object { "'$_'" }) -join ', '
+    $isi = $tpl.Replace('__ENTRI__', $list).Replace('__UJI__', $uji).Replace('__WAKTU__', (Get-Date -Format 'yyyy-MM-dd HH:mm'))
+    $isi = ($isi -replace "`r?`n", "`r`n")   # .cmd butuh CRLF
+    [IO.File]::WriteAllText($path, $isi, [Text.Encoding]::ASCII)
     return $path
 }
 

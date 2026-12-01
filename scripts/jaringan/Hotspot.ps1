@@ -46,9 +46,25 @@ function Get-SourceProfile {
         if (-not $p) { Fail "Sumber internet '$Sumber' tidak tersambung / tidak punya internet." }
         return $p
     }
-    $p = $NI::GetInternetConnectionProfile()
+    $p = Get-RouteProfile
+    if (-not $p) { $p = $NI::GetInternetConnectionProfile() }
     if (-not $p) { Fail 'Laptop ini tidak punya koneksi internet untuk dibagikan.' }
     return $p
+}
+# Sumber default = koneksi yang BENAR-BENAR memegang rute internet utama (metric rute + adapter terkecil).
+# 01-12: GetInternetConnectionProfile() memilih "Ethernet 7" (modem) padahal rute 0.0.0.0/0 lewat Wi-Fi
+# (setup_3_koneksi -Internet NonCorp) -> ICS menerjemahkan alamat di modem, paket keluar lewat Wi-Fi ->
+# laptop teman dapat Dev/DB (portproxy) tapi TIDAK dapat internet.
+# 01-12 (2): metric saja tidak cukup - Windows menandai gateway WLAN-NON-CORP "Dead" (dead gateway
+# detection) dan diam-diam memakai modem. Find-NetRoute = rute yang BENAR-BENAR dipilih Windows ke internet.
+function Get-RouteProfile {
+    try {
+        $r = Find-NetRoute -RemoteIPAddress 8.8.8.8 -ErrorAction Stop | Where-Object { $_.DestinationPrefix } | Select-Object -First 1
+        if (-not $r) { return $null }
+        $guid = (Get-NetAdapter -InterfaceIndex $r.ifIndex -ErrorAction SilentlyContinue).InterfaceGuid
+        if (-not $guid) { return $null }
+        return $profiles | Where-Object { $_.NetworkAdapter -and [guid]$_.NetworkAdapter.NetworkAdapterId -eq [guid]$guid } | Select-Object -First 1
+    } catch { $null }
 }
 
 $src = Get-SourceProfile
