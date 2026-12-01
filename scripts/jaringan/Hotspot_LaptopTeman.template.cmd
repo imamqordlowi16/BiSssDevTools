@@ -32,6 +32,72 @@ $HostsFile = "$env:SystemRoot\System32\drivers\etc\hosts"
 $Awal = '# >>> ZeenIQ Hotspot DevDB'; $Akhir = '# <<< ZeenIQ Hotspot DevDB'; $Tanda = '#ZEENIQ-HOTSPOT# '
 $DnsCatat = Join-Path $env:ProgramData 'ZeenIQ-Hotspot-DNS.txt'
 $Nama = @($Entri | ForEach-Object { (($_ -split '\s+')[1]).ToLower() })
+$PakaiPerantara = $false
+# ---------- daftar server: bawaan + ubahan pengguna (01-12: ubah / tambah / hapus lewat klik kanan) ----------
+# Ubahan disimpan per pengguna di %LOCALAPPDATA%\ZeenIQ-HotspotAdmin-Server.json sebagai SELISIH dari bawaan (Ubah / Hapus /
+# Tambah) - server baru dari versi alat berikutnya tetap muncul, ubahan teman tidak hilang saat Perbarui.
+$AturFile = Join-Path $env:LOCALAPPDATA 'ZeenIQ-HotspotAdmin-Server.json'
+$EntriBawaan = @($Entri); $UjiBawaan = @($Uji)
+function JenisDari([int]$p) { if ($p -in 1521, 1433, 3306, 5432) { 'db' } elseif ($p -in 3389, 22, 445) { 'lain' } else { 'web' } }
+function NamaEntri([string]$e) { $a, $n = $e -split '\s+', 2; @{ Alamat = $a; Nama = @("$n".Trim() -split '\s+' | Where-Object { $_ }) } }
+function Bawaan {
+    @(foreach ($u in $UjiBawaan) {
+        $al = if ($u.Count -ge 4 -and $u[3]) { "$($u[3])" } else { '' }
+        if (-not $al) { foreach ($e in $EntriBawaan) { $x = NamaEntri $e; if ($x.Nama -contains $u[0]) { $al = $x.Alamat; break } } }
+        $hs = @($u[0]); if ($al) { foreach ($e in $EntriBawaan) { $x = NamaEntri $e; if ($x.Alamat -eq $al) { $hs += @($x.Nama | Where-Object { $hs -cnotcontains $_ }) } } }
+        [pscustomobject]@{ Label = "$($u[2])"; Nama = "$($u[0])"; Port = [int]$u[1]; Alamat = $al; Hosts = ($hs -join ' ')
+                           Jenis = $(if ($u.Count -ge 5 -and $u[4]) { "$($u[4])" } else { JenisDari $u[1] }); Asal = 'bawaan' }
+    })
+}
+function MuatDaftar {
+    $d = @(Bawaan)
+    if (Test-Path -LiteralPath $AturFile) {
+        try {
+            $a = [IO.File]::ReadAllText($AturFile) | ConvertFrom-Json
+            foreach ($x in @($a.Ubah)) {
+                if (-not $x) { continue }
+                $r = $d | Where-Object Label -eq $x.Label | Select-Object -First 1
+                if ($r) { $r.Hosts = "$($x.Hosts)"; $r.Nama = @("$($x.Hosts)" -split ' ')[0]; $r.Alamat = "$($x.Alamat)"; $r.Port = [int]$x.Port; $r.Jenis = "$($x.Jenis)"; $r.Asal = 'diubah' }
+            }
+            $hapus = @($a.Hapus | Where-Object { $_ })
+            $d = @($d | Where-Object { $hapus -notcontains $_.Label })
+            foreach ($x in @($a.Tambah)) {
+                if (-not $x) { continue }
+                $d += [pscustomobject]@{ Label = "$($x.Label)"; Nama = @("$($x.Hosts)" -split ' ')[0]; Port = [int]$x.Port; Alamat = "$($x.Alamat)"; Hosts = "$($x.Hosts)"; Jenis = "$($x.Jenis)"; Asal = 'tambahan' }
+            }
+        } catch {}
+    }
+    $d
+}
+function SimpanDaftar {
+    $b = @(Bawaan); $ubah = @(); $tambah = @()
+    foreach ($r in $script:Daftar) {
+        $o = $b | Where-Object Label -eq $r.Label | Select-Object -First 1
+        $rec = [ordered]@{ Label = $r.Label; Hosts = $r.Hosts; Alamat = $r.Alamat; Port = $r.Port; Jenis = $r.Jenis }
+        if ($r.Asal -eq 'tambahan' -or -not $o) { $tambah += $rec }
+        elseif ($o.Hosts -ne $r.Hosts -or $o.Alamat -ne $r.Alamat -or $o.Port -ne $r.Port -or $o.Jenis -ne $r.Jenis) { $ubah += $rec }
+    }
+    $ada = @($script:Daftar | ForEach-Object Label)
+    $hapus = @($b | Where-Object { $ada -notcontains $_.Label } | ForEach-Object Label)
+    if (-not ($ubah.Count + $tambah.Count + $hapus.Count)) { Remove-Item -LiteralPath $AturFile -ErrorAction SilentlyContinue; return }
+    [IO.File]::WriteAllText($AturFile, ([ordered]@{ Ubah = $ubah; Hapus = $hapus; Tambah = $tambah } | ConvertTo-Json -Depth 4))
+}
+# daftar -> $Uji (nama, port, label, alamat, jenis) + $Entri (baris hosts "alamat  nama") + $Nama + $Rules
+function TerapkanDaftar {
+    $u = @(); foreach ($r in $script:Daftar) { $u += , @($r.Nama, $r.Port, $r.Label, $r.Alamat, $r.Jenis) }
+    $script:Uji = $u
+    $peta = New-Object Collections.Specialized.OrderedDictionary   # peka huruf besar-kecil (DEV02 dan dev02 = dua baris hosts, seperti bawaan)
+    foreach ($r in $script:Daftar) { if ($r.Alamat) { foreach ($n in @($r.Hosts -split ' ' | Where-Object { $_ })) { if (-not $peta.Contains($n)) { $peta[$n] = "$($r.Alamat)  $n" } } } }
+    # nama bawaan yang tidak milik server mana pun di daftar bawaan tetap dipasang seperti semula
+    $milik = @(Bawaan | ForEach-Object { @($_.Hosts -split ' ') } | ForEach-Object { $_.ToLower() })
+    foreach ($e in $EntriBawaan) { $x = NamaEntri $e; foreach ($n in $x.Nama) { if ($milik -notcontains $n.ToLower() -and -not $peta.Contains($n)) { $peta[$n] = "$($x.Alamat)  $n" } } }
+    $script:Entri = @($peta.Values)
+    $script:Nama = @($peta.Keys | ForEach-Object { $_.ToLower() })
+    $script:Rules = (@($peta.Values | ForEach-Object { $x = NamaEntri $_; "MAP $($x.Nama[0]) $($x.Alamat)" }) -join ', ')
+}
+$script:Daftar = @(MuatDaftar)
+TerapkanDaftar
+
 
 # ---------- logika ----------
 function TulisHosts([string[]]$baris) {
@@ -64,7 +130,52 @@ function SusunHosts([bool]$hapus) {
 }
 function HostsKosong { -not (Test-Path $HostsFile) -or (Get-Item $HostsFile).Length -eq 0 }
 function HostsTerpasang { (Test-Path $HostsFile) -and @(Get-Content $HostsFile -ErrorAction SilentlyContinue | Where-Object { $_ -eq $Awal }).Count -gt 0 }
-function IpHotspot { Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like '192.168.137.*' } | Select-Object -First 1 }
+# alamat IPv4 semua adapter yang menyala - lewat .NET (01-12: Get-NetIPAddress pertama kali butuh ~2 detik
+# untuk memuat modul CIM -> jendela lambat muncul)
+function AlamatIPv4 {
+    foreach ($n in [Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+        if ($n.OperationalStatus -ne 'Up' -or "$($n.NetworkInterfaceType)" -eq 'Loopback') { continue }
+        $pr = $n.GetIPProperties(); $idx = 0; try { $idx = $pr.GetIPv4Properties().Index } catch {}
+        foreach ($a in $pr.UnicastAddresses) {
+            if ($a.Address.AddressFamily -ne 'InterNetwork') { continue }
+            [pscustomobject]@{ IPAddress = "$($a.Address)"; PrefixLength = [int]$a.PrefixLength; InterfaceAlias = $n.Name; InterfaceIndex = $idx }
+        }
+    }
+}
+function IpHotspot { AlamatIPv4 | Where-Object { $_.IPAddress -like '192.168.137.*' } | Select-Object -First 1 }
+# ---- uji jaringan TANPA membekukan jendela (01-12: dulu satu per satu + .Wait() -> "Not Responding") ----
+# Semua alamat diuji BERSAMAAN; selama menunggu, jendela tetap diproses (DoEvents) -> total <= batas waktu.
+function TungguTugas($tugas, [int]$ms) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.ElapsedMilliseconds -lt $ms) {
+        if (-not @($tugas | Where-Object { $_ -and -not $_.IsCompleted }).Count) { break }
+        [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 25
+    }
+}
+# $pasangan = @(@(alamat, port), ...) -> bool[] dengan urutan yang sama
+function TcpBanyak($pasangan, [int]$ms = 3000) {
+    $cs = @(); $ts = @()
+    foreach ($p in $pasangan) {
+        $c = New-Object Net.Sockets.TcpClient; $cs += $c
+        try { if ("$($p[0])") { $ts += $c.ConnectAsync([string]$p[0], [int]$p[1]) } else { $ts += $null } } catch { $ts += $null }
+    }
+    TungguTugas $ts $ms
+    $hasil = @()
+    for ($i = 0; $i -lt $cs.Count; $i++) { $t = $ts[$i]; $hasil += [bool]($t -and $t.Status -eq 'RanToCompletion' -and $cs[$i].Connected); try { $cs[$i].Close() } catch {} }
+    , $hasil
+}
+# nama -> IPv4 ('' bila tidak dikenal / terlalu lama); urutan sama dengan $nama
+function DnsBanyak($nama, [int]$ms = 3000) {
+    $ts = @(foreach ($n in $nama) { try { [Net.Dns]::GetHostAddressesAsync([string]$n) } catch { $null } })
+    TungguTugas $ts $ms
+    $h = @()
+    foreach ($t in $ts) {
+        $ip = ''
+        if ($t -and $t.Status -eq 'RanToCompletion') { $ip = "$(($t.Result | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | Select-Object -First 1).IPAddressToString)" }
+        $h += $ip
+    }
+    , $h
+}
 
 function AturDns {
     $ip = IpHotspot
@@ -109,10 +220,15 @@ $f = New-Object Windows.Forms.Form
 $f.Text = 'ZeenIQ - Hotspot Laptop Teman (akses Dev/DB)'
 $f.Size = New-Object Drawing.Size(860, 600); $f.MinimumSize = New-Object Drawing.Size(680, 460)
 $f.StartPosition = 'CenterScreen'; $f.Font = New-Object Drawing.Font('Segoe UI', 9)
+# layar kecil: jendela tidak lebih besar dari layar, isi bisa digulir (01-12)
+$f.AutoScroll = $true; $f.AutoScrollMinSize = New-Object Drawing.Size(836, 552)
+$wa = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+if ($f.Width -gt $wa.Width) { $f.Width = $wa.Width }; if ($f.Height -gt $wa.Height) { $f.Height = $wa.Height }
+$f.MinimumSize = New-Object Drawing.Size(560, 380)
 
 $info = New-Object Windows.Forms.Label
 $info.Text = "Sambungkan laptop ini ke hotspot dulu, lalu klik 'Pasang'. Nama server Dev/DB (devbisssapp01, devbisssdbo01, ...) akan diarahkan lewat laptop hotspot.`n" +
-             "Kalau sudah kembali ke Wi-Fi kantor, klik 'Kembalikan semula'. Dibuat ZeenIQ Dev Tools __WAKTU__."
+             "Kalau sudah kembali ke Wi-Fi kantor, klik 'Kembalikan semula'. Klik kanan tabel: buka tujuan / ubah / tambah / hapus server. Dibuat ZeenIQ Dev Tools __WAKTU__."
 $info.SetBounds(12, 8, 820, 36); $info.Anchor = 'Top,Left,Right'
 $f.Controls.Add($info)
 
@@ -136,7 +252,10 @@ foreach ($b in $btnPasang, $btnCek, $btnHapus, $btnPulih) { $b.Anchor = 'Bottom,
 $btnPasang.Font = New-Object Drawing.Font('Segoe UI', 9, [Drawing.FontStyle]::Bold)
 $f.Controls.AddRange(@($btnPasang, $btnCek, $btnHapus, $btnPulih))
 
-$st = New-Object Windows.Forms.Label
+# status = kotak teks hanya-baca yang bisa digulir (01-12: pesan panjang dulu terpotong)
+$st = New-Object Windows.Forms.TextBox
+$st.Multiline = $true; $st.ReadOnly = $true; $st.ScrollBars = 'Vertical'; $st.BorderStyle = 'None'; $st.TabStop = $false
+$st.BackColor = [Drawing.SystemColors]::Control
 $st.SetBounds(12, 470, 820, 80); $st.Anchor = 'Bottom,Left,Right'
 $f.Controls.Add($st)
 
@@ -146,8 +265,8 @@ function Sibuk([bool]$on) {
     $f.Cursor = if ($on) { [Windows.Forms.Cursors]::WaitCursor } else { [Windows.Forms.Cursors]::Default }
     [Windows.Forms.Application]::DoEvents()
 }
-function Baris([string]$s, [string]$server, [string]$ket, [string]$warna) {
-    $it = New-Object Windows.Forms.ListViewItem($s); [void]$it.SubItems.Add($server); [void]$it.SubItems.Add($ket)
+function Baris([string]$s, [string]$server, [string]$ket, [string]$warna, $tag = $null) {
+    $it = New-Object Windows.Forms.ListViewItem($s); [void]$it.SubItems.Add($server); [void]$it.SubItems.Add($ket); $it.Tag = $tag
     $it.ForeColor = [Drawing.Color]::FromName($warna); [void]$lv.Items.Add($it); [Windows.Forms.Application]::DoEvents()
 }
 function Segarkan {
@@ -158,7 +277,8 @@ function Segarkan {
     $keadaan.ForeColor = if ($ip -and (HostsTerpasang)) { [Drawing.Color]::DarkGreen } else { [Drawing.Color]::DarkOrange }
     $btnPulih.Enabled = HostsKosong
     $lv.Items.Clear()
-    foreach ($e in $Entri) { $a, $n = $e -split '\s+', 2; Baris $(if (HostsTerpasang) { 'Terpasang' } else { '-' }) $n.Trim() "-> $a" 'DimGray' }
+    $pasang = HostsTerpasang
+    foreach ($u in $Uji) { Baris $(if ($pasang -and $u[3]) { 'Terpasang' } else { '-' }) "$($u[0]):$($u[1])  ($($u[2]))" $(if ($u[3]) { "-> $($u[3])" } else { '(tanpa alamat perantara)' }) 'DimGray' $u }
 }
 
 $btnPasang.Add_Click({
@@ -196,19 +316,126 @@ $btnPulih.Add_Click({
 $btnCek.Add_Click({
     Sibuk $true; $lv.Items.Clear(); $gagal = 0
     try {
-        foreach ($u in $Uji) {
-            Status "Menguji $($u[0]):$($u[1]) ..."
-            $ip = ''; try { $ip = ([Net.Dns]::GetHostAddresses($u[0]) | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | Select-Object -First 1).IPAddressToString } catch {}
-            $ok = $false
-            if ($ip) { $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.ConnectAsync($ip, [int]$u[1]).Wait(3000) -and $c.Connected } catch {} finally { $c.Close() } }
+        Status 'Menguji semua server Dev/DB sekaligus ...'
+        $ips = DnsBanyak @($Uji | ForEach-Object { "$($_[0])" }) 3000
+        $oks = TcpBanyak @(for ($i = 0; $i -lt $Uji.Count; $i++) { , @($ips[$i], [int]$Uji[$i][1]) }) 3000
+        for ($i = 0; $i -lt $Uji.Count; $i++) {
+            $u = $Uji[$i]; $ip = $ips[$i]; $ok = $oks[$i]
             $ket = if (-not $ip) { 'nama tidak dikenal' } elseif ($ip -notlike '192.168.137.*' -and -not $ok) { "-> $ip (BUKAN alamat hotspot)" } else { "-> $ip" }
             if (-not $ok) { $gagal++ }
-            Baris $(if ($ok) { 'OK' } else { 'GAGAL' }) "$($u[0]):$($u[1])  ($($u[2]))" $ket $(if ($ok) { 'DarkGreen' } else { 'Firebrick' })
+            Baris $(if ($ok) { 'OK' } else { 'GAGAL' }) "$($u[0]):$($u[1])  ($($u[2]))" $ket $(if ($ok) { 'DarkGreen' } else { 'Firebrick' }) $u
         }
         if ($gagal) { Status "$gagal koneksi GAGAL. Pastikan tersambung ke hotspot dan sudah klik 'Pasang'. Kalau alamatnya BUKAN 192.168.137.x, matikan VPN (mis. aTrust) lalu coba lagi. Kalau tetap gagal, minta pemilik hotspot klik ulang 'Bagikan Dev/DB'." 'Firebrick' }
         else { Status 'Semua koneksi OK - server Dev/DB bisa dipakai dari laptop ini.' 'DarkGreen' }
     } finally { Sibuk $false; $btnPulih.Enabled = HostsKosong }
 })
+
+# ---------- klik kanan tabel: buka tujuan / salin / ubah / tambah / hapus server (01-12) ----------
+function UTerpilih { $it = $lv.SelectedItems | Select-Object -First 1; if ($it -and $it.Tag) { , $it.Tag } else { $null } }
+function RekamDari($u) { $script:Daftar | Where-Object { $_.Label -eq $u[2] } | Select-Object -First 1 }
+# alamat yang dipakai aplikasi: versi admin -> NAMA asli (hosts sudah dipasang); tanpa admin -> alamat perantara
+function HostPakai($u) { if ($PakaiPerantara -and $u[3]) { "$($u[3])" } else { "$($u[0])" } }
+function UrlServer($u) { $s = if ([int]$u[1] -eq 443) { 'https' } else { 'http' }; if ([int]$u[1] -in 80, 443) { "${s}://$($u[0])" } else { "${s}://$($u[0]):$($u[1])" } }
+function BukaTujuan($u) {
+    if (-not $u) { Status 'Pilih dulu satu baris server di tabel.' 'Firebrick'; return }
+    if ($u[4] -eq 'web') {
+        if ($PakaiPerantara) { BukaWeb (UrlServer $u) } else { Start-Process (UrlServer $u); Status "Dibuka di browser: $(UrlServer $u)" 'DarkGreen' }
+    } elseif ([int]$u[1] -eq 3389 -or $u[2] -match '(?i)rdp') {
+        Start-Process mstsc.exe -ArgumentList "/v:$(HostPakai $u):$($u[1])"; Status "Remote Desktop dibuka ke $(HostPakai $u):$($u[1])." 'DarkGreen'
+    } else {
+        $t = "$(HostPakai $u):$($u[1])"; [Windows.Forms.Clipboard]::SetText($t)
+        Status "Disalin: $t - tempel di connection string / SQL Developer / DBeaver (database tidak bisa 'dibuka' langsung)." 'DarkGreen'
+    }
+}
+function DialogServer($r, [string]$judul) {
+    $d = New-Object Windows.Forms.Form
+    $d.Text = $judul; $d.ClientSize = New-Object Drawing.Size(500, 276); $d.FormBorderStyle = 'FixedDialog'
+    $d.StartPosition = 'CenterParent'; $d.MaximizeBox = $false; $d.MinimizeBox = $false; $d.Font = $f.Font
+    $isian = @{}
+    $baris = @(
+        @('Hosts', 'Nama server (boleh lebih dari satu, pisah spasi)', $(if ($r) { $r.Hosts } else { '' })),
+        @('Alamat', 'Alamat perantara di hotspot (192.168.137.x)', $(if ($r) { $r.Alamat } else { '192.168.137.' })),
+        @('Port', 'Port', $(if ($r) { "$($r.Port)" } else { '' })),
+        @('Label', 'Keterangan / label (kosong = otomatis)', $(if ($r) { $r.Label } else { '' }))
+    )
+    $yy = 14
+    foreach ($b in $baris) {
+        $lb = New-Object Windows.Forms.Label; $lb.Text = $b[1]; $lb.SetBounds(14, $yy + 3, 230, 20); $d.Controls.Add($lb)
+        $tb = New-Object Windows.Forms.TextBox; $tb.Text = $b[2]; $tb.SetBounds(250, $yy, 236, 24); $d.Controls.Add($tb)
+        $isian[$b[0]] = $tb; $yy += 34
+    }
+    if ($r) { $isian['Label'].ReadOnly = $true }   # label = kunci simpanan; server lain -> 'Tambah'
+    $lb = New-Object Windows.Forms.Label; $lb.Text = 'Jenis'; $lb.SetBounds(14, $yy + 3, 230, 20); $d.Controls.Add($lb)
+    $cb = New-Object Windows.Forms.ComboBox; $cb.DropDownStyle = 'DropDownList'; $cb.SetBounds(250, $yy, 236, 24)
+    [void]$cb.Items.AddRange(@('web - situs (dibuka di browser)', 'db - database (alamat disalin)', 'lain - Remote Desktop / SSH / lainnya'))
+    $cb.SelectedIndex = switch ($(if ($r) { $r.Jenis } else { 'web' })) { 'db' { 1 } 'lain' { 2 } default { 0 } }
+    $d.Controls.Add($cb); $yy += 36
+    $salah = New-Object Windows.Forms.Label; $salah.ForeColor = [Drawing.Color]::Firebrick; $salah.SetBounds(14, $yy, 472, 20); $d.Controls.Add($salah)
+    $ok = New-Object Windows.Forms.Button; $ok.Text = 'Simpan'; $ok.SetBounds(312, 238, 85, 28)
+    $batal = New-Object Windows.Forms.Button; $batal.Text = 'Batal'; $batal.SetBounds(403, 238, 85, 28); $batal.DialogResult = 'Cancel'
+    $d.Controls.AddRange(@($ok, $batal)); $d.AcceptButton = $ok; $d.CancelButton = $batal
+    $script:HasilDialog = $null
+    $ok.Add_Click({
+        $hosts = (@($isian['Hosts'].Text -split '[\s,;]+' | Where-Object { $_ }) -join ' ')
+        $ipT = $isian['Alamat'].Text.Trim(); $alamat = $null; $port = 0
+        if (-not $hosts) { $salah.Text = 'Nama server wajib diisi.'; return }
+        if (-not [Net.IPAddress]::TryParse($ipT, [ref]$alamat) -or $alamat.AddressFamily -ne 'InterNetwork' -or $ipT -notmatch '^\d+\.\d+\.\d+\.\d+$') { $salah.Text = 'Alamat harus IPv4, mis. 192.168.137.240.'; return }
+        if (-not [int]::TryParse($isian['Port'].Text.Trim(), [ref]$port) -or $port -lt 1 -or $port -gt 65535) { $salah.Text = 'Port harus angka 1-65535.'; return }
+        $script:HasilDialog = @{ Hosts = $hosts; Alamat = $ipT; Port = $port; Label = $isian['Label'].Text.Trim(); Jenis = @('web', 'db', 'lain')[$cb.SelectedIndex] }
+        $d.DialogResult = 'OK'; $d.Close()
+    })
+    [void]$d.ShowDialog($f)
+    $script:HasilDialog
+}
+function TerapkanPerubahan([string]$pesan) {
+    SimpanDaftar
+    $script:Daftar = @(MuatDaftar)
+    TerapkanDaftar
+    IsiUlangTabel
+    Status ($pesan + $PesanSesudahUbah) 'DarkGreen'
+}
+function UbahServer {
+    $u = UTerpilih; if (-not $u) { Status 'Pilih dulu satu baris server di tabel, lalu Ubah.' 'Firebrick'; return }
+    $r = RekamDari $u; if (-not $r) { return }
+    $h = DialogServer $r "Ubah server - $($r.Label)"; if (-not $h) { return }
+    $r.Hosts = $h.Hosts; $r.Nama = @($h.Hosts -split ' ')[0]; $r.Alamat = $h.Alamat; $r.Port = $h.Port; $r.Jenis = $h.Jenis
+    if ($r.Asal -ne 'tambahan') { $r.Asal = 'diubah' }
+    TerapkanPerubahan "Server $($r.Label) diubah: $($r.Nama):$($r.Port) -> $($r.Alamat)."
+}
+function TambahServer {
+    $h = DialogServer $null 'Tambah server'; if (-not $h) { return }
+    $label = if ($h.Label) { $h.Label } else { @($h.Hosts -split ' ')[0] }
+    if (@($script:Daftar | Where-Object Label -eq $label).Count) { $label = "$label-$($h.Port)" }
+    while (@($script:Daftar | Where-Object Label -eq $label).Count) { $label += '-baru' }
+    $script:Daftar += [pscustomobject]@{ Label = $label; Nama = @($h.Hosts -split ' ')[0]; Port = $h.Port; Alamat = $h.Alamat; Hosts = $h.Hosts; Jenis = $h.Jenis; Asal = 'tambahan' }
+    TerapkanPerubahan "Server ditambahkan: $label ($(@($h.Hosts -split ' ')[0]):$($h.Port) -> $($h.Alamat))."
+}
+function HapusServer {
+    $u = UTerpilih; if (-not $u) { Status 'Pilih dulu satu baris server di tabel, lalu Hapus.' 'Firebrick'; return }
+    $r = RekamDari $u; if (-not $r) { return }
+    $script:Daftar = @($script:Daftar | Where-Object { $_ -ne $r })
+    TerapkanPerubahan "Server $($r.Label) dihapus dari daftar (bisa dikembalikan lewat 'Kembalikan semua server ke bawaan')."
+}
+function KembalikanServerBawaan {
+    Remove-Item -LiteralPath $AturFile -ErrorAction SilentlyContinue
+    $script:Daftar = @(MuatDaftar); TerapkanDaftar; IsiUlangTabel
+    Status ("Semua server dikembalikan ke daftar bawaan." + $PesanSesudahUbah) 'DarkGreen'
+}
+$menuSrv = New-Object Windows.Forms.ContextMenuStrip
+$miTuju = $menuSrv.Items.Add('Buka tujuan (browser / Remote Desktop / salin alamat DB)', $null, { BukaTujuan (UTerpilih) })
+$miTuju.Font = New-Object Drawing.Font('Segoe UI', 9, [Drawing.FontStyle]::Bold)
+$miSalinSrv = $menuSrv.Items.Add('Salin alamat', $null, { $u = UTerpilih; if ($u) { $t = if ($u[4] -eq 'web') { UrlServer $u } else { "$(HostPakai $u):$($u[1])" }; [Windows.Forms.Clipboard]::SetText($t); Status "Disalin: $t" 'DarkGreen' } })
+[void]$menuSrv.Items.Add('-')
+$miUbahSrv = $menuSrv.Items.Add('Ubah server...', $null, { UbahServer })
+[void]$menuSrv.Items.Add('Tambah server...', $null, { TambahServer })
+$miHapusSrv = $menuSrv.Items.Add('Hapus server dari daftar', $null, { HapusServer })
+[void]$menuSrv.Items.Add('-')
+[void]$menuSrv.Items.Add('Kembalikan semua server ke bawaan', $null, { KembalikanServerBawaan })
+$menuSrv.Add_Opening({ $ada = [bool](UTerpilih); foreach ($m in $miTuju, $miSalinSrv, $miUbahSrv, $miHapusSrv) { $m.Enabled = $ada } })
+$lv.ContextMenuStrip = $menuSrv
+function IsiUlangTabel { Segarkan }
+$PesanSesudahUbah = " Kalau sudah dipasang, klik 'Pasang' lagi supaya file hosts ikut berubah, lalu 'Cek koneksi'."
+$lv.Add_DoubleClick({ BukaTujuan (UTerpilih) })
 
 Segarkan
 Status $(if (HostsKosong) { "File hosts laptop ini KOSONG - klik 'Pulihkan hosts kosong' dulu, lalu 'Pasang'." } elseif (HostsTerpasang) { "Sudah terpasang. Klik 'Cek koneksi' untuk menguji, atau 'Kembalikan semula' kalau sudah tidak memakai hotspot." } else { "Klik 'Pasang' untuk memasang nama server Dev/DB." }) $(if (HostsKosong) { 'Firebrick' } else { 'Black' })
@@ -249,6 +476,7 @@ $btnVersi.Add_Click({
 })
 # tanda "ADA VERSI BARU" saat jendela dibuka (hanya memberi tanda - tidak pernah memperbarui sendiri)
 $f.Add_Shown({
+    if (-not @(TcpBanyak @(, @('192.168.137.1', 18765)) 1500)[0]) { return }   # tidak di hotspot: lewati cek versi (dulu curl menunggu 4 dtk)
     $v = SidikTerbaru
     if ($v -and $v -ne (SidikSendiri)) { $btnVersi.Text = 'Perbarui - ADA VERSI BARU'; $btnVersi.ForeColor = [Drawing.Color]::DarkGreen; $btnVersi.Font = New-Object Drawing.Font('Segoe UI', 9, [Drawing.FontStyle]::Bold) }
 })

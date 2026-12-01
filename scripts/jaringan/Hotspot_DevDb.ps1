@@ -71,6 +71,7 @@ function New-FriendScript([string[]]$entri) {
     foreach ($lama in 'Hotspot_LaptopTeman.ps1', 'Hotspot_LaptopTeman.zip', 'Pulihkan_Hosts_LaptopTeman.ps1') { Remove-Item (Join-Path $OutDir $lama) -ErrorAction SilentlyContinue }
     Copy-Item (Join-Path $PSScriptRoot 'Config_Proyek_LaptopTeman.cmd') $OutDir -Force -ErrorAction SilentlyContinue   # alat ganti IP -> nama server di config proyek
     New-FriendCmd $entri | Out-Null
+    New-DualKoneksiCmd | Out-Null
     return $path
 }
 
@@ -95,6 +96,29 @@ function New-FriendCmd([string[]]$entri) {
     $list = ($entri | ForEach-Object { "'$_'" }) -join ', '
     $isi = $tpl.Replace('__ENTRI__', $list).Replace('__UJI__', $uji).Replace('__WAKTU__', (Get-Date -Format 'yyyy-MM-dd HH:mm'))
     $isi = ($isi -replace "`r?`n", "`r`n")   # .cmd butuh CRLF
+    [IO.File]::WriteAllText($path, $isi, [Text.Encoding]::ASCII)
+    return $path
+}
+
+# Alat DUAL KONEKSI tanpa admin (01-12, pengganti Relay_DB_TanpaAdmin.ps1): laptop teman di WLAN-NON-CORP +
+# internet sendiri (Ethernet/modem). Jendela .cmd dari DualKoneksi_LaptopTeman_TanpaAdmin.template.cmd;
+# daftar server dari HostDev jaringan-ip.json (__SERVER__), SSID & gateway cadangan dari konfigurasi yang sama.
+# Tidak bergantung pada hotspot - selalu dibuat, juga saat belum ada penerusan aktif.
+function New-DualKoneksiCmd {
+    New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+    $path = Join-Path $OutDir 'DualKoneksi_LaptopTeman_TanpaAdmin.cmd'
+    $tpl = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'DualKoneksi_LaptopTeman_TanpaAdmin.template.cmd'))
+    $portDb = 1521, 1433, 3306, 5432, 21050; $portLain = 3389, 22, 445
+    $baris = @($K.HostDev | Where-Object { $_.IP -and $_.Port } | ForEach-Object {
+        $nama = @($_.Hostname | Where-Object { $_ }) -join ' '
+        if (-not $nama) { $nama = $_.IP }
+        $jenis = if ([int]$_.Port -in $portDb) { 'db' } elseif ([int]$_.Port -in $portLain) { 'lain' } else { 'web' }
+        "@('$(@($nama -split ' ')[0])', '$($_.IP)', $([int]$_.Port), '$($_.Nama)', '$jenis', '$nama')"
+    })
+    # satu entri saja -> koma di depan supaya tetap array berisi array
+    $server = if ($baris.Count -eq 1) { ',' + $baris[0] } else { $baris -join ",`r`n          " }
+    $isi = $tpl.Replace('__SERVER__', $server).Replace('__SSID__', "$($K.SsidNonCorp)").Replace('__GATEWAY__', "$($K.GatewayNonCorpCadangan)").Replace('__WAKTU__', (Get-Date -Format 'yyyy-MM-dd HH:mm'))
+    $isi = ($isi -replace "`r?`n", "`r`n")
     [IO.File]::WriteAllText($path, $isi, [Text.Encoding]::ASCII)
     return $path
 }
@@ -179,6 +203,7 @@ if ($Status) {
 }
 
 if ($BuatSkripTeman) {
+    Write-Host "[OK] Alat dual koneksi: $(New-DualKoneksiCmd)"
     $e = @()
     foreach ($p in @(Get-Proxies)) {
         $h = $K.HostDev | Where-Object { $_.IP -eq $p.Connect -and [int]$_.Port -eq $p.ConnectPort } | Select-Object -First 1
