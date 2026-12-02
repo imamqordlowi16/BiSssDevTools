@@ -188,8 +188,8 @@
     "Deteksi port dari source repo atau cari port bebas":  {
                                                                "ace":  "Deteksi port nibak source repo atawa mita port soh"
                                                            },
-    "Developer Workspace \u0026 AI Studio":  {
-                                                 "ace":  "Developer Workspace \u0026 AI Studio"
+    "Claude, Git, build \u0026 jaringan":  {
+                                                 "ace":  "Claude, Git, build \u0026 jaringan"
                                              },
     "Dikte pesan via mikrofon":  {
                                      "ace":  "Dikte peusan ngon mikrofon"
@@ -341,8 +341,8 @@
     "Langkah 1 dari 10":  {
                               "ace":  "Langkah 1 nibak 10"
                           },
-    "Lanjut ⏭️":  {
-                      "ace":  "Lanjôt ⏭️"
+    "Lanjut ":  {
+                      "ace":  "Lanjôt "
                   },
     "Lebarkan menu samping (Ctrl+B)":  {
                                            "ace":  "Peuluwah menu sisi (Ctrl+B)"
@@ -515,8 +515,8 @@
     "Pilih Semua":  {
                         "ace":  "Pileh Mandum"
                     },
-    "Pilih Tema Tampilan (Live Dynamic Switch)":  {
-                                                      "ace":  "Pileh Tema Tampilan (Live Dynamic Switch)"
+    "Pilih tema tampilan":  {
+                                                      "ace":  "Pileh tema tampilan"
                                                   },
     "Pilih file .csproj buat Publish site ini":  {
                                                      "ace":  "Pileh file .csproj keu Publish site nyoe"
@@ -770,107 +770,107 @@
     "↩ Kembalikan Default":  {
                                  "ace":  "↩ Peuriwang Default"
                              },
-    "⏮️ Sebelumnya":  {
-                          "ace":  "⏮️ Sigohlom"
+    "  Sebelumnya":  {
+                          "ace":  "  Sigohlom"
                       },
-    "⏳ Memeriksa PR yang terbuka di GitHub...":  {
-                                                     "ace":  "⏳ Teungoh cek PR nyang teuhah bak GitHub..."
+    "  Memeriksa PR yang terbuka di GitHub...":  {
+                                                     "ace":  "  Teungoh cek PR nyang teuhah bak GitHub..."
                                                  },
-    "⏹ Batal":  {
-                    "ace":  "⏹ Batai"
+    "  Batal":  {
+                    "ace":  "  Batai"
                 },
-    "⏹ Berhenti":  {
-                       "ace":  "⏹ Piyôh"
+    "  Berhenti":  {
+                       "ace":  "  Piyôh"
                    },
-    "⏹ Cabut Auto-sambung":  {
-                                 "ace":  "⏹ Cabut Auto-sambông"
+    "  Cabut Auto-sambung":  {
+                                 "ace":  "  Cabut Auto-sambông"
                              },
-    "⏹ Hentikan Stack (compose down)":  {
-                                            "ace":  "⏹ Piyôh Stack (compose down)"
+    "  Hentikan Stack (compose down)":  {
+                                            "ace":  "  Piyôh Stack (compose down)"
                                         },
-    "⏹ Matikan Proses (Kill)":  {
-                                    "ace":  "⏹ Peumatée Proses (Kill)"
+    "  Matikan Proses (Kill)":  {
+                                    "ace":  "  Peumatée Proses (Kill)"
                                 },
-    "⏹ Stop Suara":  {
-                         "ace":  "⏹ Piyôh Su"
+    "  Stop Suara":  {
+                         "ace":  "  Piyôh Su"
                      },
-    "▶ Aktifkan 3 Koneksi":  {
-                                 "ace":  "▶ Peuaktif 3 Koneksi"
+    "  Aktifkan 3 Koneksi":  {
+                                 "ace":  "  Peuaktif 3 Koneksi"
                              },
-    "▶ Jalankan di Lokal (docker compose up)":  {
-                                                    "ace":  "▶ Peujak bak Lokal (docker compose up)"
+    "  Jalankan di Lokal (docker compose up)":  {
+                                                    "ace":  "  Peujak bak Lokal (docker compose up)"
                                                 },
-    "▶ Tes":  {
-                  "ace":  "▶ Uji"
+    "  Tes":  {
+                  "ace":  "  Uji"
               },
-    "▶ Uji Sekarang":  {
-                           "ace":  "▶ Uji Jinoe"
+    "  Uji Sekarang":  {
+                           "ace":  "  Uji Jinoe"
                        },
-    "▶️ Kirim ke Terminal":  {
-                                 "ace":  "▶️ Kirèm u Terminal"
+    "  Kirim ke Terminal":  {
+                                 "ace":  "  Kirèm u Terminal"
                              },
-    "⚙ Pasang Auto-sambung":  {
-                                  "ace":  "⚙ Pasang Auto-sambông"
+    "  Pasang Auto-sambung":  {
+                                  "ace":  "  Pasang Auto-sambông"
                               },
-    "⚙ Pasang Ulang Auto-sambung":  {
-                                        "ace":  "⚙ Pasang Lom Auto-sambông"
+    "  Pasang Ulang Auto-sambung":  {
+                                        "ace":  "  Pasang Lom Auto-sambông"
                                     },
-    "⚙ Token cadangan ▸":  {
-                               "ace":  "⚙ Token cadangan ▸"
+    "  Token cadangan ▸":  {
+                               "ace":  "  Token cadangan ▸"
                            },
-    "⚙ Token cadangan ▾":  {
-                               "ace":  "⚙ Token cadangan ▾"
+    "  Token cadangan ▾":  {
+                               "ace":  "  Token cadangan ▾"
                            },
-    "⚙️ Kelola Profil Server...":  {
-                                       "ace":  "⚙️ Atô Profil Server..."
+    "  Kelola Profil Server...":  {
+                                       "ace":  "  Atô Profil Server..."
                                    },
-    "⚙️ Sembunyikan Toolbar":  {
-                                   "ace":  "⚙️ Peusom Toolbar"
+    "  Sembunyikan Toolbar":  {
+                                   "ace":  "  Peusom Toolbar"
                                },
-    "⚙️ Tampilkan Toolbar":  {
-                                 "ace":  "⚙️ Peuleumah Toolbar"
+    "  Tampilkan Toolbar":  {
+                                 "ace":  "  Peuleumah Toolbar"
                              },
-    "⚡ /fix (Perbaiki Bug)":  {
-                                  "ace":  "⚡ /fix (Peugot Gèt Bug)"
+    "  /fix (Perbaiki Bug)":  {
+                                  "ace":  "  /fix (Peugot Gèt Bug)"
                               },
-    "⚡ Batch Ganti ConnString...":  {
-                                        "ace":  "⚡ Gantoe ConnString Sigo..."
+    "  Batch Ganti ConnString...":  {
+                                        "ace":  "  Gantoe ConnString Sigo..."
                                     },
-    "⚡ Fitur Global \u0026 Navigasi Cepat":  {
-                                                 "ace":  "⚡ Fitur Global \u0026 Navigasi Bacut"
+    "  Fitur Global \u0026 Navigasi Cepat":  {
+                                                 "ace":  "  Fitur Global \u0026 Navigasi Bacut"
                                              },
-    "⚡ Jalankan Migrasi Terpilih":  {
-                                        "ace":  "⚡ Peujak Migrasi Teupileh"
+    "  Jalankan Migrasi Terpilih":  {
+                                        "ace":  "  Peujak Migrasi Teupileh"
                                     },
-    "⚡ Kirim":  {
-                    "ace":  "⚡ Kirèm"
+    "  Kirim":  {
+                    "ace":  "  Kirèm"
                 },
-    "⚡ Langkah terbaru":  {
-                              "ace":  "⚡ Langkah barô"
+    "  Langkah terbaru":  {
+                              "ace":  "  Langkah barô"
                           },
-    "⚡ Low (Cepat)":  {
-                          "ace":  "⚡ Low (Deuh)"
+    "  Low (Cepat)":  {
+                          "ace":  "  Low (Deuh)"
                       },
-    "⚡ Pasang Update Sekarang":  {
-                                     "ace":  "⚡ Pasang Update Jinoe"
+    "  Pasang Update Sekarang":  {
+                                     "ace":  "  Pasang Update Jinoe"
                                  },
-    "⚡ Prasyarat":  {
-                        "ace":  "⚡ Prasyarat"
+    "  Prasyarat":  {
+                        "ace":  "  Prasyarat"
                     },
-    "⚡ Pusat Kendali":  {
-                            "ace":  "⚡ Pusat Kendali"
+    "  Pusat Kendali":  {
+                            "ace":  "  Pusat Kendali"
                         },
-    "⚡ Samakan Sumber Terpilih":  {
-                                      "ace":  "⚡ Peusaban Sumber Teupileh"
+    "  Samakan Sumber Terpilih":  {
+                                      "ace":  "  Peusaban Sumber Teupileh"
                                   },
-    "⚡ Terapkan Perubahan ke (0) File":  {
-                                             "ace":  "⚡ Peuguna Parobahan u (0) File"
+    "  Terapkan Perubahan ke (0) File":  {
+                                             "ace":  "  Peuguna Parobahan u (0) File"
                                          },
-    "✅ Proses selesai":  {
-                             "ace":  "✅ Proses ka lheuh"
+    "  Proses selesai":  {
+                             "ace":  "  Proses ka lheuh"
                          },
-    "✏️ Ubah Target Base Branch PR":  {
-                                          "ace":  "✏️ Gantoe Target Base Branch PR"
+    "  Ubah Target Base Branch PR":  {
+                                          "ace":  "  Gantoe Target Base Branch PR"
                                       },
     "✓ Centang Semua":  {
                             "ace":  "✓ Centang Mandum"
@@ -887,29 +887,29 @@
     "✕ Tutup":  {
                     "ace":  "✕ Tutôp"
                 },
-    "✨ Analisis di AI":  {
-                             "ace":  "✨ Analisa ngon AI"
+    "  Analisis di AI":  {
+                             "ace":  "  Analisa ngon AI"
                          },
-    "✨ Debug di AI":  {
-                          "ace":  "✨ Debug ngon AI"
+    "  Debug di AI":  {
+                          "ace":  "  Debug ngon AI"
                       },
-    "✨ Jalankan Claude":  {
-                              "ace":  "✨ Peujak Claude"
+    "  Jalankan Claude":  {
+                              "ace":  "  Peujak Claude"
                           },
-    "✨ Sisipkan Template Standar":  {
-                                        "ace":  "✨ Peutamong Template Standar"
+    "  Sisipkan Template Standar":  {
+                                        "ace":  "  Peutamong Template Standar"
                                     },
-    "✨ Solusi AI":  {
-                        "ace":  "✨ Solusi AI"
+    "  Solusi AI":  {
+                        "ace":  "  Solusi AI"
                     },
-    "❌ Proses gagal":  {
-                           "ace":  "❌ Proses gagai"
+    "  Proses gagal":  {
+                           "ace":  "  Proses gagai"
                        },
-    "➕ Buat Site IIS":  {
-                            "ace":  "➕ Peugot Site IIS"
+    "  Buat Site IIS":  {
+                            "ace":  "  Peugot Site IIS"
                         },
-    "➕ Sesi Baru":  {
-                        "ace":  "➕ Sesi Barô"
+    "  Sesi Baru":  {
+                        "ace":  "  Sesi Barô"
                     },
     "⬇️ Mulai Pull":  {
                           "ace":  "⬇️ Phôn Pull"
@@ -920,335 +920,335 @@
     "⬇️ Sumber Pull Default:":  {
                                     "ace":  "⬇️ Sumber Pull Default:"
                                 },
-    "🌐 Bahasa":  {
-                      "ace":  "🌐 Bahsa"
+    "  Bahasa":  {
+                      "ace":  "  Bahsa"
                   },
-    "🌐 Buka @BotFather di Telegram":  {
-                                           "ace":  "🌐 Peuhah @BotFather bak Telegram"
+    "  Buka @BotFather di Telegram":  {
+                                           "ace":  "  Peuhah @BotFather bak Telegram"
                                        },
-    "🌐 Buka URL Portal Saja":  {
-                                    "ace":  "🌐 Peuhah URL Portal Mantong"
+    "  Buka URL Portal Saja":  {
+                                    "ace":  "  Peuhah URL Portal Mantong"
                                 },
-    "🌐 Buka di Browser":  {
-                               "ace":  "🌐 Peuhah bak Browser"
+    "  Buka di Browser":  {
+                               "ace":  "  Peuhah bak Browser"
                            },
-    "🌐 IIS Lokal":  {
-                         "ace":  "🌐 IIS Lokal"
+    "  IIS Lokal":  {
+                         "ace":  "  IIS Lokal"
                      },
-    "🌐 Jaringan ▾":  {
-                          "ace":  "🌐 Jaringan ▾"
+    "  Jaringan ▾":  {
+                          "ace":  "  Jaringan ▾"
                       },
-    "🌿 Beralih":  {
-                       "ace":  "🌿 Pinah"
+    "  Beralih":  {
+                       "ace":  "  Pinah"
                    },
-    "🌿 Ganti Branch Terpilih...":  {
-                                        "ace":  "🌿 Gantoe Branch Teupileh..."
+    "  Ganti Branch Terpilih...":  {
+                                        "ace":  "  Gantoe Branch Teupileh..."
                                     },
-    "🌿 Ganti Branch...":  {
-                               "ace":  "🌿 Gantoe Branch..."
+    "  Ganti Branch...":  {
+                               "ace":  "  Gantoe Branch..."
                            },
-    "🎉 Selesai Tour":  {
-                            "ace":  "🎉 Lheuh Tour"
+    "  Selesai Tour":  {
+                            "ace":  "  Lheuh Tour"
                         },
-    "🎤 Rekam":  {
-                     "ace":  "🎤 Rekam"
+    "  Rekam":  {
+                     "ace":  "  Rekam"
                  },
-    "🎤 Suara":  {
-                     "ace":  "🎤 Su"
+    "  Suara":  {
+                     "ace":  "  Su"
                  },
-    "🎯 Mulai Tour Interaktif":  {
-                                     "ace":  "🎯 Phôn Tour Interaktif"
+    "  Mulai Tour Interaktif":  {
+                                     "ace":  "  Phôn Tour Interaktif"
                                  },
-    "👁️ Pilih Repo...":  {
-                              "ace":  "👁️ Pileh Repo..."
+    "  Pilih Repo...":  {
+                              "ace":  "  Pileh Repo..."
                           },
-    "💡 /explain (Jelaskan Kode)":  {
-                                        "ace":  "💡 /explain (Peutrang Kode)"
+    "  /explain (Jelaskan Kode)":  {
+                                        "ace":  "  /explain (Peutrang Kode)"
                                     },
-    "💡 Port akan otomatis dideteksi saat repo dipilih":  {
-                                                              "ace":  "💡 Port otomatis teudeteksi watèe repo teupileh"
+    "  Port akan otomatis dideteksi saat repo dipilih":  {
+                                                              "ace":  "  Port otomatis teudeteksi watèe repo teupileh"
                                                           },
-    "💻 Buka di VS Code":  {
-                               "ace":  "💻 Peuhah bak VS Code"
+    "  Buka di VS Code":  {
+                               "ace":  "  Peuhah bak VS Code"
                            },
-    "💾 Export Profil...":  {
-                                "ace":  "💾 Ekspor Profil..."
+    "  Export Profil...":  {
+                                "ace":  "  Ekspor Profil..."
                             },
-    "💾 Simpan Perubahan":  {
-                                "ace":  "💾 Keubah Parobahan"
+    "  Simpan Perubahan":  {
+                                "ace":  "  Keubah Parobahan"
                             },
-    "💾 Simpan Profil":  {
-                             "ace":  "💾 Keubah Profil"
+    "  Simpan Profil":  {
+                             "ace":  "  Keubah Profil"
                          },
-    "💾 Simpan Versi":  {
-                            "ace":  "💾 Keubah Versi"
+    "  Simpan Versi":  {
+                            "ace":  "  Keubah Versi"
                         },
-    "📁 Browse...":  {
-                         "ace":  "📁 Mita..."
+    "  Browse...":  {
+                         "ace":  "  Mita..."
                      },
-    "📁 Buka di File Explorer":  {
-                                     "ace":  "📁 Peuhah bak File Explorer"
+    "  Buka di File Explorer":  {
+                                     "ace":  "  Peuhah bak File Explorer"
                                  },
-    "📁 Ganti Folder...":  {
-                               "ace":  "📁 Gantoe Folder..."
+    "  Ganti Folder...":  {
+                               "ace":  "  Gantoe Folder..."
                            },
-    "📁 Pilih File...":  {
-                             "ace":  "📁 Pileh File..."
+    "  Pilih File...":  {
+                             "ace":  "  Pileh File..."
                          },
-    "📁 Pilih Folder...":  {
-                               "ace":  "📁 Pileh Folder..."
+    "  Pilih Folder...":  {
+                               "ace":  "  Pileh Folder..."
                            },
-    "📁 Pilih...":  {
-                        "ace":  "📁 Pileh..."
+    "  Pilih...":  {
+                        "ace":  "  Pileh..."
                     },
-    "📂 Buka Folder":  {
-                           "ace":  "📂 Peuhah Folder"
+    "  Buka Folder":  {
+                           "ace":  "  Peuhah Folder"
                        },
-    "📂 File yang diubah":  {
-                                "ace":  "📂 File nyang geugantoe"
+    "  File yang diubah":  {
+                                "ace":  "  File nyang geugantoe"
                             },
-    "📄 /docs (Dokumentasi)":  {
-                                   "ace":  "📄 /docs (Dokumentasi)"
+    "  /docs (Dokumentasi)":  {
+                                   "ace":  "  /docs (Dokumentasi)"
                                },
-    "📊 Aktivitas":  {
-                         "ace":  "📊 Aktivitas"
+    "  Aktivitas":  {
+                         "ace":  "  Aktivitas"
                      },
-    "📊 Aktivitas Claude":  {
-                                "ace":  "📊 Aktivitas Claude"
+    "  Aktivitas Claude":  {
+                                "ace":  "  Aktivitas Claude"
                             },
-    "📊 Sembunyikan Aktivitas":  {
-                                     "ace":  "📊 Peusom Aktivitas"
+    "  Sembunyikan Aktivitas":  {
+                                     "ace":  "  Peusom Aktivitas"
                                  },
-    "📊 Tampilkan Aktivitas":  {
-                                   "ace":  "📊 Peuleumah Aktivitas"
+    "  Tampilkan Aktivitas":  {
+                                   "ace":  "  Peuleumah Aktivitas"
                                },
-    "📋 /plan (Rencana Kerja)":  {
-                                     "ace":  "📋 /plan (Rencana Buet)"
+    "  /plan (Rencana Kerja)":  {
+                                     "ace":  "  /plan (Rencana Buet)"
                                  },
-    "📋 Paste":  {
-                     "ace":  "📋 Tempel"
+    "  Paste":  {
+                     "ace":  "  Tempel"
                  },
-    "📋 Rencana kerja":  {
-                             "ace":  "📋 Rencana buet"
+    "  Rencana kerja":  {
+                             "ace":  "  Rencana buet"
                          },
-    "📋 Salin Jawaban":  {
-                             "ace":  "📋 Salin Jaweub"
+    "  Salin Jawaban":  {
+                             "ace":  "  Salin Jaweub"
                          },
-    "📋 Salin Port":  {
-                          "ace":  "📋 Salin Port"
+    "  Salin Port":  {
+                          "ace":  "  Salin Port"
                       },
-    "📋 Semua":  {
-                     "ace":  "📋 Mandum"
+    "  Semua":  {
+                     "ace":  "  Mandum"
                  },
-    "📋 Tampilkan Semua":  {
-                               "ace":  "📋 Peuleumah Mandum"
+    "  Tampilkan Semua":  {
+                               "ace":  "  Peuleumah Mandum"
                            },
-    "📌 Fitur Unggulan:":  {
-                               "ace":  "📌 Fitur Unggulan:"
+    "  Fitur Unggulan:":  {
+                               "ace":  "  Fitur Unggulan:"
                            },
-    "📌 Langkah Penggunaan:":  {
-                                   "ace":  "📌 Langkah Pakè:"
+    "  Langkah Penggunaan:":  {
+                                   "ace":  "  Langkah Pakè:"
                                },
-    "📌 Langkah Update:":  {
-                               "ace":  "📌 Langkah Update:"
+    "  Langkah Update:":  {
+                               "ace":  "  Langkah Update:"
                            },
-    "📌 Panduan Modul \u0026 5 Alur Deployment:":  {
-                                                       "ace":  "📌 Panduan Modul \u0026 5 Alur Deployment:"
+    "  Panduan Modul \u0026 5 Alur Deployment:":  {
+                                                       "ace":  "  Panduan Modul \u0026 5 Alur Deployment:"
                                                    },
-    "📎 Lampiran:":  {
-                         "ace":  "📎 Lampiran:"
+    "  Lampiran:":  {
+                         "ace":  "  Lampiran:"
                      },
-    "📖 Panduan":  {
-                       "ace":  "📖 Panduan"
+    "  Panduan":  {
+                       "ace":  "  Panduan"
                    },
-    "📜 Aturan Proyek (CLAUDE.md)":  {
-                                         "ace":  "📜 Atôran Proyek (CLAUDE.md)"
+    "  Aturan Proyek (CLAUDE.md)":  {
+                                         "ace":  "  Atôran Proyek (CLAUDE.md)"
                                      },
-    "📜 Buka Log Auto-sambung":  {
-                                     "ace":  "📜 Peuhah Log Auto-sambông"
+    "  Buka Log Auto-sambung":  {
+                                     "ace":  "  Peuhah Log Auto-sambông"
                                  },
-    "📝 /commit (Pesan Commit)":  {
-                                      "ace":  "📝 /commit (Peusan Commit)"
+    "  /commit (Pesan Commit)":  {
+                                      "ace":  "  /commit (Peusan Commit)"
                                   },
-    "📝 Buka di VS Code":  {
-                               "ace":  "📝 Peuhah bak VS Code"
+    "  Buka di VS Code":  {
+                               "ace":  "  Peuhah bak VS Code"
                            },
-    "📝 Generate Release Notes":  {
-                                      "ace":  "📝 Peugot Release Notes"
+    "  Generate Release Notes":  {
+                                      "ace":  "  Peugot Release Notes"
                                   },
-    "📡 Jaringan 3 Koneksi":  {
-                                  "ace":  "📡 Jaringan 3 Koneksi"
+    "  Jaringan 3 Koneksi":  {
+                                  "ace":  "  Jaringan 3 Koneksi"
                               },
-    "📡 Status Jaringan (tanpa admin)":  {
-                                             "ace":  "📡 Status Jaringan (hana admin)"
+    "  Status Jaringan (tanpa admin)":  {
+                                             "ace":  "  Status Jaringan (hana admin)"
                                          },
-    "📥 Clone Repositori Git":  {
-                                    "ace":  "📥 Clone Repositori Git"
+    "  Clone Repositori Git":  {
+                                    "ace":  "  Clone Repositori Git"
                                 },
-    "📥 Import Profil...":  {
-                                "ace":  "📥 Impor Profil..."
+    "  Import Profil...":  {
+                                "ace":  "  Impor Profil..."
                             },
-    "📥 Mulai Clone":  {
-                           "ace":  "📥 Phôn Clone"
+    "  Mulai Clone":  {
+                           "ace":  "  Phôn Clone"
                        },
-    "📦 Publish yang Dicentang":  {
-                                      "ace":  "📦 Publish nyang Geucentang"
+    "  Publish yang Dicentang":  {
+                                      "ace":  "  Publish nyang Geucentang"
                                   },
-    "📱 Akun \u0026 Telegram":  {
-                                    "ace":  "📱 Akun \u0026 Telegram"
+    "  Akun \u0026 Telegram":  {
+                                    "ace":  "  Akun \u0026 Telegram"
                                 },
-    "📱 Notifikasi Telegram":  {
-                                   "ace":  "📱 Notifikasi Telegram"
+    "  Notifikasi Telegram":  {
+                                   "ace":  "  Notifikasi Telegram"
                                },
-    "📱 Token tab Telegram… (kosong)":  {
-                                            "ace":  "📱 Token tab Telegram… (soh)"
+    "  Token tab Telegram… (kosong)":  {
+                                            "ace":  "  Token tab Telegram… (soh)"
                                         },
-    "📱 Token tab Telegram… (terisi)":  {
-                                            "ace":  "📱 Token tab Telegram… (ka meuisi)"
+    "  Token tab Telegram… (terisi)":  {
+                                            "ace":  "  Token tab Telegram… (ka meuisi)"
                                         },
-    "🔀 Buat PR":  {
-                       "ace":  "🔀 Peugot PR"
+    "  Buat PR":  {
+                       "ace":  "  Peugot PR"
                    },
-    "🔀 PR Dinamis:":  {
-                           "ace":  "🔀 PR Dinamis:"
+    "  PR Dinamis:":  {
+                           "ace":  "  PR Dinamis:"
                        },
-    "🔄 Cek Engine":  {
-                          "ace":  "🔄 Cek Engine"
+    "  Cek Engine":  {
+                          "ace":  "  Cek Engine"
                       },
-    "🔄 Pindai Microservice":  {
-                                   "ace":  "🔄 Pindai Microservice"
+    "  Pindai Microservice":  {
+                                   "ace":  "  Pindai Microservice"
                                },
-    "🔄 Refresh / Cari Site":  {
-                                   "ace":  "🔄 Refresh / Mita Site"
+    "  Refresh / Cari Site":  {
+                                   "ace":  "  Refresh / Mita Site"
                                },
-    "🔊 Bacakan":  {
-                       "ace":  "🔊 Beuet"
+    "  Bacakan":  {
+                       "ace":  "  Beuet"
                    },
-    "🔌 Cek Port Terpakai":  {
-                                 "ace":  "🔌 Cek Port Teupakè"
+    "  Cek Port Terpakai":  {
+                                 "ace":  "  Cek Port Teupakè"
                              },
-    "🔌 Port Terpakai (IIS \u0026 Proses TCP Aktif)":  {
-                                                           "ace":  "🔌 Port Teupakè (IIS \u0026 Proses TCP Aktif)"
+    "  Port Terpakai (IIS \u0026 Proses TCP Aktif)":  {
+                                                           "ace":  "  Port Teupakè (IIS \u0026 Proses TCP Aktif)"
                                                        },
-    "🔌 Test Koneksi Host":  {
-                                 "ace":  "🔌 Uji Koneksi Host"
+    "  Test Koneksi Host":  {
+                                 "ace":  "  Uji Koneksi Host"
                              },
-    "🔌 Test Koneksi SSH":  {
-                                "ace":  "🔌 Uji Koneksi SSH"
+    "  Test Koneksi SSH":  {
+                                "ace":  "  Uji Koneksi SSH"
                             },
-    "🔌 Test Koneksi Server":  {
-                                   "ace":  "🔌 Uji Koneksi Server"
+    "  Test Koneksi Server":  {
+                                   "ace":  "  Uji Koneksi Server"
                                },
-    "🔌 Test Koneksi Target":  {
-                                   "ace":  "🔌 Uji Koneksi Target"
+    "  Test Koneksi Target":  {
+                                   "ace":  "  Uji Koneksi Target"
                                },
-    "🔍 Cari / Cek":  {
-                          "ace":  "🔍 Mita / Cek"
+    "  Cari / Cek":  {
+                          "ace":  "  Mita / Cek"
                       },
-    "🔍 Cari Teks":  {
-                         "ace":  "🔍 Mita Teks"
+    "  Cari Teks":  {
+                         "ace":  "  Mita Teks"
                      },
-    "🔍 Cek Pembaruan":  {
-                             "ace":  "🔍 Cek Update"
+    "  Cek Pembaruan":  {
+                             "ace":  "  Cek Update"
                          },
-    "🔍 Cek Semua Prasyarat":  {
-                                   "ace":  "🔍 Cek Mandum Prasyarat"
+    "  Cek Semua Prasyarat":  {
+                                   "ace":  "  Cek Mandum Prasyarat"
                                },
-    "🔍 Cek Status IIS":  {
-                              "ace":  "🔍 Cek Status IIS"
+    "  Cek Status IIS":  {
+                              "ace":  "  Cek Status IIS"
                           },
-    "🔍 Detect":  {
-                      "ace":  "🔍 Deteksi"
+    "  Detect":  {
+                      "ace":  "  Deteksi"
                   },
-    "🔍 Pindai Konfigurasi":  {
-                                  "ace":  "🔍 Pindai Konfigurasi"
+    "  Pindai Konfigurasi":  {
+                                  "ace":  "  Pindai Konfigurasi"
                               },
-    "🔍 Pindai Migration":  {
-                                "ace":  "🔍 Pindai Migration"
+    "  Pindai Migration":  {
+                                "ace":  "  Pindai Migration"
                             },
-    "🔐 Buka Portal ISE via Wi-Fi":  {
-                                         "ace":  "🔐 Peuhah Portal ISE ngon Wi-Fi"
+    "  Buka Portal ISE via Wi-Fi":  {
+                                         "ace":  "  Peuhah Portal ISE ngon Wi-Fi"
                                      },
-    "🔒 Buka Kunci (PIN)":  {
-                                "ace":  "🔒 Peuhah Kunci (PIN)"
+    "  Buka Kunci (PIN)":  {
+                                "ace":  "  Peuhah Kunci (PIN)"
                             },
-    "🔓 Terbuka":  {
-                       "ace":  "🔓 Ka Teuhah"
+    "  Terbuka":  {
+                       "ace":  "  Ka Teuhah"
                    },
-    "🔔 Notifikasi":  {
-                          "ace":  "🔔 Notifikasi"
+    "  Notifikasi":  {
+                          "ace":  "  Notifikasi"
                       },
     "🔕 Bawaan Windows (tanpa suara tambahan)":  {
                                                      "ace":  "🔕 Bawaan Windows (hana su tamah)"
                                                  },
-    "🔧 Perbaiki Otomatis (Fix All)":  {
-                                           "ace":  "🔧 Peugot Gèt Otomatis (Fix All)"
+    "  Perbaiki Otomatis (Fix All)":  {
+                                           "ace":  "  Peugot Gèt Otomatis (Fix All)"
                                        },
-    "🔴 Docker tidak ditemukan di sistem ini.":  {
-                                                     "ace":  "🔴 Docker hana meurumpok bak sistem nyoe."
+    "● Docker tidak ditemukan di sistem ini.":  {
+                                                     "ace":  "● Docker hana meurumpok bak sistem nyoe."
                                                  },
-    "🖥️ Buka di Windows Terminal":  {
-                                         "ace":  "🖥️ Peuhah bak Windows Terminal"
+    "  Buka di Windows Terminal":  {
+                                         "ace":  "  Peuhah bak Windows Terminal"
                                      },
-    "🖥️ Sistem ▾":  {
-                         "ace":  "🖥️ Sistem ▾"
+    "  Sistem ▾":  {
+                         "ace":  "  Sistem ▾"
                      },
-    "🗄️ Skema DB":  {
-                         "ace":  "🗄️ Skema DB"
+    "  Skema DB":  {
+                         "ace":  "  Skema DB"
                      },
-    "🗑 Hapus Site":  {
-                          "ace":  "🗑 Sampôh Site"
+    "  Hapus Site":  {
+                          "ace":  "  Sampôh Site"
                       },
-    "🗑️ Bersihkan Log":  {
-                              "ace":  "🗑️ Peugleh Log"
+    "  Bersihkan Log":  {
+                              "ace":  "  Peugleh Log"
                           },
-    "🚀 Buka Docker Desktop":  {
-                                   "ace":  "🚀 Peuhah Docker Desktop"
+    "  Buka Docker Desktop":  {
+                                   "ace":  "  Peuhah Docker Desktop"
                                },
-    "🚀 Kirim Pesan":  {
-                           "ace":  "🚀 Kirèm Peusan"
+    "  Kirim Pesan":  {
+                           "ace":  "  Kirèm Peusan"
                        },
-    "🚀 Mulai Build Patch":  {
-                                 "ace":  "🚀 Phôn Build Patch"
+    "  Mulai Build Patch":  {
+                                 "ace":  "  Phôn Build Patch"
                              },
-    "🚀 Mulai Deploy ke Server Target":  {
-                                             "ace":  "🚀 Phôn Deploy u Server Target"
+    "  Mulai Deploy ke Server Target":  {
+                                             "ace":  "  Phôn Deploy u Server Target"
                                          },
-    "🚀 Push Dinamis:":  {
-                             "ace":  "🚀 Push Dinamis:"
+    "  Push Dinamis:":  {
+                             "ace":  "  Push Dinamis:"
                          },
-    "🚀 Ubah Target PR":  {
-                              "ace":  "🚀 Gantoe Target PR"
+    "  Ubah Target PR":  {
+                              "ace":  "  Gantoe Target PR"
                           },
-    "🛠️ Aturan Penggantian Massal":  {
-                                          "ace":  "🛠️ Atôran Gantoe Sigo"
+    "  Aturan Penggantian Massal":  {
+                                          "ace":  "  Atôran Gantoe Sigo"
                                       },
-    "🛠️ Utilitas \u0026 Port":  {
-                                     "ace":  "🛠️ Utilitas \u0026 Port"
+    "  Utilitas \u0026 Port":  {
+                                     "ace":  "  Utilitas \u0026 Port"
                                  },
-    "🛡️ Default (Aman)":  {
-                               "ace":  "🛡️ Default (Aman)"
+    "  Default (Aman)":  {
+                               "ace":  "  Default (Aman)"
                            },
-    "🤖 Claude selesai":  {
-                              "ace":  "🤖 Claude ka lheuh"
+    "  Claude selesai":  {
+                              "ace":  "  Claude ka lheuh"
                           },
-    "🧪 /test (Unit Test)":  {
-                                 "ace":  "🧪 /test (Unit Test)"
+    "  /test (Unit Test)":  {
+                                 "ace":  "  /test (Unit Test)"
                              },
-    "🧹 Bersihkan":  {
-                         "ace":  "🧹 Peugleh"
+    "  Bersihkan":  {
+                         "ace":  "  Peugleh"
                      },
-    "🧹 Bersihkan Cache .NET (bin/obj)":  {
-                                              "ace":  "🧹 Peugleh Cache .NET (bin/obj)"
+    "  Bersihkan Cache .NET (bin/obj)":  {
+                                              "ace":  "  Peugleh Cache .NET (bin/obj)"
                                           },
-    "🧹 Cabut Aturan ISE":  {
-                                "ace":  "🧹 Cabut Atôran ISE"
+    "  Cabut Aturan ISE":  {
+                                "ace":  "  Cabut Atôran ISE"
                             },
-    "🩺 Cek Respon / Health Semua API":  {
-                                             "ace":  "🩺 Cek Jaweub / Health Mandum API"
+    "  Cek Respon / Health Semua API":  {
+                                             "ace":  "  Cek Jaweub / Health Mandum API"
                                          },
-    "🩺 Jalankan Doctor":  {
-                               "ace":  "🩺 Peujak Doctor"
+    "  Jalankan Doctor":  {
+                               "ace":  "  Peujak Doctor"
                            },
     "＋ Tambah akun...":  {
                              "ace":  "＋ Tamah akun..."
@@ -1256,8 +1256,8 @@
     "Notifikasi \u0026 Kendali Claude via Telegram":  {
                                                           "ace":  "Notifikasi \u0026 Kendali Claude ngon Telegram"
                                                       },
-    "📱 Aktifkan notifikasi Telegram":  {
-                                            "ace":  "📱 Peuaktif notifikasi Telegram"
+    "  Aktifkan notifikasi Telegram":  {
+                                            "ace":  "  Peuaktif notifikasi Telegram"
                                         },
     "Sesi ini:":  {
                       "ace":  "Sesi nyoe:"
@@ -1268,20 +1268,20 @@
     "Kelola akun: ganti nama, login ulang, logout, hapus":  {
                                                                 "ace":  "Atô akun: gantoe nan, login lom, logout, sampôh"
                                                             },
-    "✏️ Ganti nama akun...":  {
-                                  "ace":  "✏️ Gantoe nan akun..."
+    "  Ganti nama akun...":  {
+                                  "ace":  "  Gantoe nan akun..."
                               },
-    "🔑 Login ulang":  {
-                           "ace":  "🔑 Login lom"
+    "  Login ulang":  {
+                           "ace":  "  Login lom"
                        },
-    "🚪 Logout":  {
-                      "ace":  "🚪 Logout"
+    "  Logout":  {
+                      "ace":  "  Logout"
                   },
     "Logout akun ini dari Claude Code":  {
                                              "ace":  "Logout akun nyoe nibak Claude Code"
                                          },
-    "🗑 Hapus akun dari daftar":  {
-                                      "ace":  "🗑 Sampôh akun nibak daftar"
+    "  Hapus akun dari daftar":  {
+                                      "ace":  "  Sampôh akun nibak daftar"
                                   },
     "Folder login-nya tidak dihapus":  {
                                            "ace":  "Folder login hana geusampôh"
@@ -1289,10 +1289,10 @@
     "Akun Default (~/.claude) tidak bisa diganti namanya":  {
                                                                 "ace":  "Akun Default (~/.claude) hana jeut gantoe nan"
                                                             },
-    "🤖 Auto (Mode Otomatis)":  {
-                                    "ace":  "🤖 Auto (Mode Otomatis)"
+    "  Auto (Mode Otomatis)":  {
+                                    "ace":  "  Auto (Mode Otomatis)"
                                 },
-    "📋 Plan (Rencana Dulu)":  {
-                                   "ace":  "📋 Plan (Rencana Dilèe)"
+    "  Plan (Rencana Dulu)":  {
+                                   "ace":  "  Plan (Rencana Dilèe)"
                                }
 }

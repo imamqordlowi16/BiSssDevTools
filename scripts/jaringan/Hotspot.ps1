@@ -104,6 +104,8 @@ function Get-State {
         clientCount = $m.ClientCount; maxClients = $m.MaxClientCount
         clients = $clients
         source = $src.ProfileName
+        # sumber Wi-Fi = kartu Wi-Fi yang sama menyambung DAN memancarkan -> kecepatan terbagi dua
+        sourceWlan = [bool]$src.IsWlanConnectionProfile
         sources = @($profiles | ForEach-Object { $_.ProfileName })
     }
 }
